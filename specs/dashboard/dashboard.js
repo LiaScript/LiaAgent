@@ -337,6 +337,9 @@
 
   function hero(input, viewId) {
     const next = actionData(input.next);
+    // Publishing stays possible with open decisions, but says so. Counted here, never stored: it cannot go stale.
+    const open = next?.href === "agent:development/create-project" ? (input.decisions ?? []).filter(item => (item.kind ?? "decide") === "decide").length : 0;
+    const openHint = open ? `<p class="dashboard-next-open"><strong>${escape(input.decisionsTitle || t("decide"))}:</strong> ${open}</p>` : "";
     return `<header class="dashboard-hero">
       <p class="dashboard-eyebrow">${escape(input.eyebrow || t("eyebrow"))}</p>
       <h2>${escape(input.title)}</h2>
@@ -346,7 +349,7 @@
       ${next?.running ? `<div class="dashboard-next dashboard-running"><p><strong>${escape(t("running"))}</strong> ${next.icon ? `${escape(next.icon)} ` : ""}${escape(next.label || next.title)}</p>${next.why ? `<p class="dashboard-why">${escape(next.why)}</p>` : ""}</div>`
         // A decision of the instructor (next.decide, e.g. settling the access): the step and why to say it in the chat, no button.
         : next?.decide ? `<div class="dashboard-next dashboard-decide"><p><strong>${escape(t("next"))}</strong> ${next.icon ? `${escape(next.icon)} ` : ""}${escape(next.label || next.title)}</p>${next.why ? `<p class="dashboard-why">${escape(next.why)}</p>` : ""}${alongside(input.explore, viewId)}</div>`
-        : next ? `<div class="dashboard-next"><p><strong>${escape(t("next"))}</strong> ${escape(next.title || next.label)}</p>${next.why ? `<p class="dashboard-why"><strong>${escape(t("why"))}</strong> ${escape(next.why)}</p>` : ""}${actionLink(next, viewId, true)}${alongside(input.explore, viewId)}</div>` : ""}
+        : next ? `<div class="dashboard-next"><p><strong>${escape(t("next"))}</strong> ${escape(next.title || next.label)}</p>${next.why ? `<p class="dashboard-why"><strong>${escape(t("why"))}</strong> ${escape(next.why)}</p>` : ""}${openHint}${actionLink(next, viewId, true)}${alongside(input.explore, viewId)}</div>` : ""}
     </header>`;
   }
 

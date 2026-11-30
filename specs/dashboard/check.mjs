@@ -2532,6 +2532,17 @@ test("while templates are next and the required agenda is missing, a card brings
   assert.ok(!exploreCards({ ...journal, hasAgenda: true }, next, next.href).cards.some(card => card.href === "agent:teaching/create-agenda"));
 });
 
+test("publishing as the next step names how many decisions are open, with the group's own title; other steps and other points do not (E24)", () => {
+  const publish = { title: "Veröffentlichen", label: "Kurs veröffentlichen", href: "agent:development/create-project", command: ":agent development → :create-project" };
+  const decisions = [{ title: "Vorlesen" }, { title: "Ankreuzen", kind: "decide" }, { title: "Laptops laden", kind: "prepare" }, { title: "Notiz", kind: "internal" }];
+  const html = (next, more) => dashboard.renderComponent("View", "pub1", { lang: "de", title: "X", next, ...more });
+  assert.match(html(publish, { decisions }), /<p class="dashboard-next-open"><strong>Noch zu entscheiden:<\/strong> 2<\/p>[\s\S]*Kurs veröffentlichen/);
+  assert.match(html(publish, { decisions, decisionsTitle: "Offen" }), /<strong>Offen:<\/strong> 2<\/p>/);
+  assert.doesNotMatch(html(publish, { decisions: decisions.slice(2) }), /dashboard-next-open/, "preparations and notes are no decisions");
+  assert.doesNotMatch(html(publish, {}), /dashboard-next-open/);
+  assert.doesNotMatch(html({ title: "Prüfen", label: "Prüfen", href: "agent:teaching/validate-course?number=1", command: ":validate-course 1" }, { decisions }), /dashboard-next-open/);
+});
+
 test("an alongside card stands below the next button, not in More options", () => {
   const html = dashboard.renderComponent("View", "al1", { lang: "de", title: "X",
     next: { title: "Vorlagen", label: "Vorlagen vorschlagen", href: "agent:teaching/suggest-templates", command: ":suggest-templates" },
