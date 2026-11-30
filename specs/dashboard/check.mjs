@@ -4643,6 +4643,31 @@ test("record-change: the way its subtitle hint names really changes the subtitle
   rmSync(dir, { recursive: true, force: true });
 });
 
+test("record-change: an unapproved unit brings the reminder of the approval form, an approved one none; the card text is named (E28)", () => {
+  const here = dirname(fileURLToPath(import.meta.url));
+  const approval = "- **12.11.2026:** Material freigegeben\n";
+  const approved = readFileSync(join(here, "fixtures/journal-mini-approved.md"), "utf8");
+  assert.ok(approved.includes(approval));
+  const record = (source, ...more) => {
+    const dir = mkdtempSync(join(tmpdir(), "record-change-approval-"));
+    writeFileSync(join(dir, "journal.md"), source);
+    const run = spawnSync(process.execPath, [join(here, "record-change.mjs"), "1", "--page", "Wo ist das Wasser?", "--change", "Tippfehler", "--checked", "Quelltext", "--date", "24.11.2026", ...more], { cwd: dir, encoding: "utf8" });
+    rmSync(dir, { recursive: true, force: true });
+    assert.equal(run.status, 0, run.stderr);
+    return run.stdout;
+  };
+  for (const more of [[], ["--rechecked"]]) {
+    const reminder = record(approved.replace(approval, ""), ...more).split("\n").find(line => line.startsWith("Unit 1 is not approved yet"));
+    assert.ok(reminder, `no reminder ${more}`);
+    // The reminder names a part that exists, so the agent finds the form.
+    const [, file, part] = reminder.match(/\((data\/[\w-]+\.md) → ([^)]+)\)/) ?? [];
+    assert.ok(readFileSync(join(here, "..", file), "utf8").includes(`\n## ${part}\n`), reminder);
+  }
+  const out = record(approved);
+  assert.doesNotMatch(out, /not approved yet/);
+  assert.match(out, /^Card text of unit 1 \(not derived\): "Drei Folien und ein Quiz, jeder Text zum Vorlesen\."/m);
+});
+
 test("close-recheck (E12): closes a passed short re-check in one write, overview included; refuses without an open re-check", () => {
   const here = dirname(fileURLToPath(import.meta.url));
   const dir = mkdtempSync(join(tmpdir(), "close-recheck-"));

@@ -190,8 +190,12 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       // The subtitle is the agent's text, so no script corrects it (T7-01).
       const subtitle = overview.text.match(/^ {2}"subtitle": (".*"),?$/m)?.[1];
       if (subtitle) console.log(`Subtitle (not derived): ${subtitle} – if it no longer holds, change it in the draft (tasks/update-dashboard.md step 8) after the other journal lines and run node specs/dashboard/write-dashboard.mjs .cache/dashboard.json; the map refuses lines of the Dashboard block and then writes nothing.`);
+      const card = JSON.parse(overview.text.match(/```json @Dashboard\.View\n([\s\S]*?)\n```/)[1]).units?.find(item => String(item.id) === String(unit))?.summary;
+      if (card) console.log(`Card text of unit ${unit} (not derived): ${JSON.stringify(card)} – if the change makes it wrong, change it in the same draft.`);
       console.log("The overview is current – write it again only for an item written by hand (tasks/quick-fix.md → Inputs).");
     } else console.log(`Overview not written (${overview.why}): run node specs/dashboard/derive-dashboard.mjs --write.`);
+    // The task's last step is far from where the agent read about it (E28, run 1: read, but not asked).
+    if (!journal.units.find(item => Number(item.n) === unit)?.approved) console.log(`Unit ${unit} is not approved yet: if the instructor asked for this change, end the task with the approval form, also while points or the short re-check stay open (data/quick-fix-cases.md → Approval after a review).`);
   } catch (error) {
     console.error(`record-change: ${error.message}`);
     process.exit(2);

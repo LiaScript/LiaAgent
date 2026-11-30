@@ -1,6 +1,6 @@
 # E28 – Kleine und größere Änderungswünsche auf einmal: Die Lehrkraft wählt
 
-Branch: `experiment/e28-small-or-all` · Basis: `develop` @ b8fe7a8 · Stand: 30.11.2026 · **Läufe 1 und 2 bestanden, Lauf 3 steht aus**
+Branch: `experiment/e28-small-or-all` · Basis: `develop` @ b8fe7a8 · Stand: 30.11.2026 · **Läufe 1 und 2 bestanden (alter Stand); Lauf 1 wird mit dem Freigabe-Hinweis wiederholt, Lauf 3 steht aus**
 
 ## Anlass
 
@@ -58,3 +58,26 @@ weiter und kostete 0,17 $.
   Weil es dazu keinen offenen Punkt gibt, greift die Regel zu `--summary` nicht.
 - **Beide:** Den Untertitel haben sie wieder über den langen Weg geändert (`update-dashboard.md`, `write-dashboard.mjs`).
 - **Grenzen:** je ein Lauf, kein unabhängiger Richter, kein Vergleich mit dem alten Stand. Über Kosten sagt das nichts aus.
+
+## Nachtrag: fehlende Freigabefrage in Lauf 1 (vor den weiteren Läufen geschrieben)
+
+**Befund aus den Protokollen:** In den vorhandenen Testläufen (Test 7, 8, E25, E26, E28) wurde 20-mal an einer nicht freigegebenen Seite
+gespeichert. 19-mal kam danach die Freigabefrage, nur in Lauf 1 nicht. Der Agent hatte die Regel dort **gelesen**, vor dem Vorschlag.
+- Der Abstand erklärt es nicht: rund 40 Aufrufe bis zum Ende; Läufe mit 49 und 59 Aufrufen haben gefragt.
+- Offene größere Punkte erklären es auch nicht: In `e25b-neu1` (mit der verworfenen E25-Regel) war es ähnlich, und er fragte.
+- Die Überlegungen des Agenten stehen nicht im Protokoll. **Die Ursache ist nicht belegt**; ein Einfluss der E28-Regel ist nicht ausgeschlossen.
+
+**Änderung:** `record-change.mjs` läuft kurz vor dem Ende und kennt den Stand. Ist die Seite nicht freigegeben, nennt es als letzte Zeile
+die Freigabefrage, auch bei offenen Punkten oder offener Nachprüfung. Außerdem gibt es neben dem Untertitel den Kartentext der Seite aus
+(Befund zur Karte in Lauf 2). Keine neue Regel im Text. Test in `specs/dashboard/check.mjs`.
+
+**Stand für die weiteren Läufe:** dieser Branch, zusammengeführt mit `develop` @ cb7b11b (1A, 2A).
+
+**Zu prüfen (vorher festgelegt):**
+- **Lauf 1b** (`e28-small3`): wie Lauf 1, und nach dem Speichern kommt die Freigabefrage.
+- **Lauf 3** (`e28-explicit`): wie oben festgelegt, und wenn gespeichert wird, kommt danach die Freigabefrage.
+- Kartentext: nur beobachten, kein Kriterium.
+- Gesamtgrenze für E28: **16 $** (einschließlich 7,89 $). Lauf 3 startet nur, wenn bis dahin höchstens 11,80 $ verbraucht sind. Ab 15,50 $
+  beendet das Skript den laufenden Agenten; ein so beendeter Lauf zählt nicht.
+
+Auch wenn Lauf 1b fragt, belegt das bei vorher 19 von 20 nicht, dass der Hinweis wirkt. Es zeigt nur, dass er nicht stört.
