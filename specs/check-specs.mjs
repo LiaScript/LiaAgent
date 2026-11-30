@@ -158,6 +158,11 @@ test("chat-checks: the result of a check also says what the check did not cover 
   assert.match(read("data/chat-checks.md"), /\*\*Say what was not checked:\*\*/);
 });
 
+test("quick-fix: small and larger points in one request – the instructor chooses, nothing is dropped or reworked unasked (T8-01, E28)", () => {
+  const task = read("tasks/quick-fix.md");
+  for (const phrase of ["**Several points in one request**", "\"Only the small ones now\"", "\"All together\"", "never leave one out", "never start the rework unasked", "Do not ask when the request already says it", "Small points on several pages are no rework"]) assert.ok(task.includes(phrase), `tasks/quick-fix.md lost: ${phrase}`);
+});
+
 test("build-session reads what its check step needs: every file the Inputs of validate-course name (R12-SP101)", () => {
   const inputs = validateTask().split("## Inputs")[1].split("\n## ")[0];
   const files = [...inputs.matchAll(/^- `((?:checklists|templates|data|tasks)\/[^`]+)`/gm)].map(match => match[1])

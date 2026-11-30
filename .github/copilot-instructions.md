@@ -3505,6 +3505,7 @@ Minimal overhead for small, targeted changes (typos, broken syntax, swapping one
 
 1. **Scope confirmation:** State what will be changed and the acceptance criterion:
    - "I will [describe the change] in [material document]. The change is complete when [condition]. Correct? (Yes / Adjust scope)"
+   - **Several points in one request** ("make the changes"): sort them by the table at the end. Only small points (`:quick-fix` rows): one proposal and one save, also on several pages. Small and larger points (`:coauthor-materials` rows) together: before preparing anything, name each point under its kind, what the larger ones change for the learners and that they take longer, and ask once with two choices (translated): "Only the small ones now" – the larger ones are saved as open points (Findings outside the change) – or "All together" – `:coauthor-materials {number}` with all of them. Either way never leave one out and never start the rework unasked. Do not ask when the request already says it ("all of them", "only the typo"). Only larger points: step 5.
 
 2. **Prepare the targeted change only** — no refactoring, no adjacent edits, no style improvements beyond the stated fix. Nothing is written yet.
    - New or changed learner text follows the current patterns of `data/liascript-cheat-sheet.md` (hints read aloud where `narrator:` is set, controls named as the page shows them). If a pattern is not applied because a decision is still open, say so in the form of step 2a and offer both variants in the same form. A writing rule for every unit is a course decision (rules for writing the material, `:save-decision`), never an open point of one unit. A pattern the instructor reports in one unit (e.g. answer options that give the answer away) is searched in every unit and proposed as such a rule.
@@ -3525,7 +3526,7 @@ Minimal overhead for small, targeted changes (typos, broken syntax, swapping one
    - After every save the overview is current: `record-change.mjs` wrote it, `derive-dashboard.mjs --write` after a map; `tasks/update-dashboard.md` only for an item written by hand (Inputs).
    - After "Approve": offer `:try-as-learner {number}` once if the chat has not offered it yet, except on the design track — a link with the MCP gate open, else named as the next step in the preview (`:open-chat`).
 
-5. **Escalate if scope grows:** If the fix reveals structural issues or multiple sections need rework, stop and escalate to `:coauthor-materials` — do NOT proceed silently.
+5. **Escalate if scope grows:** If the fix reveals structural issues or multiple sections need rework, stop and escalate to `:coauthor-materials` — do NOT proceed silently. Small points on several pages are no rework.
 
 **Loop:** After applying a fix, re-check the specific issue (step 3). If still unresolved, repeat once more — max 2 attempts total. If the second attempt also reveals structural issues or doesn't resolve cleanly, stop and escalate to `:coauthor-materials` per step 5 — do not attempt a third fix. See `CLAUDE.md` → "Iteration Pattern" for the general convention.
 
@@ -3540,6 +3541,7 @@ Minimal overhead for small, targeted changes (typos, broken syntax, swapping one
 | Swap one example or code snippet     | `:quick-fix`          |
 | Fix one quiz answer                  | `:quick-fix`          |
 | Reword answer options or gap cards so that none gives the answer away (same task, same correct answer) | `:quick-fix` |
+| Several small points, also on several pages | `:quick-fix` |
 | Multiple sections need rework        | `:coauthor-materials` |
 | Learning objective not covered       | `:coauthor-materials` |
 | Structural or content change         | `:coauthor-materials` |
