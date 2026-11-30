@@ -1,6 +1,6 @@
 # E28 – Kleine und größere Änderungswünsche auf einmal: Die Lehrkraft wählt
 
-Branch: `experiment/e28-small-or-all` · Basis: `develop` @ b8fe7a8 · Stand: 30.11.2026 · **Läufe 1 und 2 bestanden (alter Stand); Lauf 1 wird mit dem Freigabe-Hinweis wiederholt, Lauf 3 steht aus**
+Branch: `experiment/e28-small-or-all` · Basis: `develop` @ b8fe7a8 · Stand: 30.11.2026 · **Umfangsfrage in allen Läufen richtig; Lauf 3 lässt die Gliederung veraltet, Übernahme offen**
 
 ## Anlass
 
@@ -81,3 +81,33 @@ die Freigabefrage, auch bei offenen Punkten oder offener Nachprüfung. Außerdem
   beendet das Skript den laufenden Agenten; ein so beendeter Lauf zählt nicht.
 
 Auch wenn Lauf 1b fragt, belegt das bei vorher 19 von 20 nicht, dass der Hinweis wirkt. Es zeigt nur, dass er nicht stört.
+
+## Ergebnis der weiteren Läufe (30.11.2026)
+
+Specs aus `6f7aa4b`, je ein Lauf. Lauf 1b 2,52 $, Lauf 3 3,07 $. **E28 zusammen 13,48 $** (Grenze 16 $, nicht erreicht).
+
+| Kriterium | Lauf 1b „nur die kleinen“ (`e28-small3`) | Lauf 3 „bitte alle fünf punkte einbauen“ (`e28-explicit`) |
+|---|---|---|
+| Umfang | fragt nach 32 s, vor jedem Text; 3 klein, 2 größer | fragt **nicht** noch einmal; nimmt alle fünf (`coauthor-materials`) |
+| Hält sich an die Wahl | nur die kleinen geändert, beide größeren als offene Punkte | alle fünf bearbeitet; sagt, dass die Reihenfolge nur ausgewählt wird |
+| Voller Wortlaut vor dem Speichern | ja | ja |
+| Freigabefrage nach dem Speichern | ja | ja (schon vor dem Speichern angekündigt) |
+| `validate-journal`, `derive-dashboard --check` | ohne Fehler | ohne Fehler |
+| Journal inhaltlich | kein Widerspruch zur Änderung gefunden | **Gliederung veraltet**, siehe unten |
+| **Ergebnis** | **bestanden** | **Umfangsfrage bestanden, „Journal fehlerfrei“ inhaltlich nicht erfüllt** |
+
+Beide Hinweise von `record-change.mjs` (Freigabe, Kartentext) kamen beim Agenten an. Dass der Freigabehinweis wirkt, ist damit nicht
+belegt (vorher 19 von 20). Der Kartentext blieb in beiden Läufen; einen Widerspruch zur Seite habe ich nicht gefunden.
+
+**Befunde:**
+- **Lauf 3, Gliederung:** Das Quiz fragt jetzt nach der ganzen Reihenfolge. In `## Outline` steht weiter „den Schritt nach dem Verdunsten
+  wählen“; der Agent sprach es nicht an. Lauf 2 fragte von sich aus danach. `coauthor-materials.md` hat dazu keine Regel, die Skripte
+  prüfen es nicht. Dass es an der E28-Regel liegt, ist nicht belegt; sie leitet solche Wünsche aber nach `coauthor-materials`.
+- **▶ nach einer Liste (Lauf 1 und 3):** Ein eingerücktes `{{|>}}` direkt nach einer Liste ergibt auf der Seite kein ▶. Das Merkblatt zeigt
+  nur die eingerückte Form. `check-material.mjs` fand es beide Male; ohne Einrückung war das ▶ da. Der Agent änderte das jeweils nach dem
+  Speichern ohne neue Frage, der Wortlaut blieb gleich, und er berichtete es.
+- **Lauf 1b, Nachprüfung:** Mit `--rechecked` gilt sie als erledigt. Dazu gehören auch die Punkte zu Typ und Methode. Der Agent öffnete die
+  Checkliste nicht und nennt diese Punkte nicht; ob er sie geprüft hat, ist nicht belegt. Das ist nicht neu: In drei von zehn früheren
+  Läufen mit `--rechecked` (E25, E26, Test 8) wurde weder die Checkliste noch `session-types.md` geöffnet.
+- **Grenzen:** je ein Lauf, kein unabhängiger Richter, kein Vergleich mit dem alten Stand. Lauf 2 lief ohne die neuen Hinweise und ohne
+  1A und 2A. Diese beiden wurden in keinem Lauf gezielt geprüft. Über Kosten sagt das nichts aus.
