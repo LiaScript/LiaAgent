@@ -15,6 +15,8 @@ runs in the preview chat, and wherever a task names them also in the terminal. W
     pixels — a device name alone ("iPad") is no size, then it measures portrait and landscape windows). If it
     cannot start, say so in one line. Claims about what learners see (buttons, feedback, solutions) count as
     *tried* only after a check that clicks.
+- **Say what was not checked:** the message that reports a check names in one sentence what it did not cover
+  ("I did not try the tasks with answers or listen to the reading aloud", translated) – only what applies.
 - **Layout and devices:** a fit claim names the measured window ("measured upright", translated) and covers
   every window the script measured — when one does not fit, say so and take the image size from the script's
   warning. Without a measurement say that it is not measured, ask the instructor to look at it on the
