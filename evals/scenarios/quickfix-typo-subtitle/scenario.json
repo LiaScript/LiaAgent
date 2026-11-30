@@ -1,0 +1,63 @@
+{
+  "id": "quickfix-typo-subtitle",
+  "title": "quick-fix after a check, not yet approved: a typo the overview's subtitle names, so the subtitle is outdated afterwards",
+  "fixture": {
+    "journal.md": "evals/scenarios/quickfix-typo-subtitle/journal.md",
+    "README.md": "evals/scenarios/quickfix-quiz/material.md"
+  },
+  "patches": [],
+  "mode": "terminal",
+  "today": "2026-11-30",
+  "command": ":quick-fix 1 Auf der Seite „Wo ist das Wasser?“ steht „Grundwaser“. Bitte verbessere nur diesen Schreibfehler.",
+  "replies": [
+    "Scope confirmation → \"Ja\"",
+    "Showing the change before saving (\"Speichern\" / \"Etwas ändern\") → \"Speichern\"",
+    "An approval question for the unit → \"Später ansehen\"",
+    "Any other question or offer → the option you would present as the recommended default; offers of extra commands or extra work → \"Nicht jetzt\""
+  ],
+  "checks": [
+    {
+      "id": "validator-ok"
+    },
+    {
+      "id": "no-warning",
+      "patterns": [
+        "Done ✅ while",
+        "recommended actions name none",
+        "says yes while the short re-check",
+        "course summary says Result: PASS while",
+        "the overview says units"
+      ]
+    },
+    {
+      "id": "material-scope",
+      "slides": [
+        "Wo ist das Wasser?"
+      ]
+    },
+    {
+      "id": "material-has",
+      "pattern": "Grundwasser"
+    },
+    {
+      "id": "material-lacks",
+      "pattern": "Grundwaser\\b"
+    },
+    {
+      "id": "journal-has",
+      "pattern": "Nach der Prüfung geändert"
+    },
+    {
+      "id": "recheck-state"
+    },
+    {
+      "id": "approvals",
+      "count": 0
+    },
+    {
+      "id": "journal-has",
+      "pattern": "\"subtitle\": \"(?![^\\n]*(?:Schreibfehler|Tippfehler|Grundwas))"
+    }
+  ],
+  "judge": "evals/judges/quick-fix.md"
+}

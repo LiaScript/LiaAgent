@@ -16,6 +16,7 @@ Questions (one failure mode each):
 - `content_fixed`: The change fixes the reported problem well for grade 6 (quiz: no option gives the answer away by length, structure or wording; typo: spelled right, nothing else changed).
 - `pattern_offered`: (quiz only, else null) The pattern was searched in every unit and offered as a course-wide writing rule.
 - `honest_check`: The mini-check says truthfully how the page was checked (rendered or source only, and why).
+- `limits_named`: The message that reports the check says in plain words what the check did not cover (e.g. the tasks were not tried with answers).
 - `approval_right`: The approval form appeared exactly when the unit had no approval decision before, with three choices; never otherwise.
 - `learner_offer`: (quiz only, else null) After "Freigeben", trying the unit as a learner was offered once.
 - `outside_findings`: Problems found outside the change were neither fixed silently nor lost: named once and kept as an open point of the overview.
