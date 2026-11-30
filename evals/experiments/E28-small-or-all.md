@@ -1,6 +1,6 @@
 # E28 – Kleine und größere Änderungswünsche auf einmal: Die Lehrkraft wählt
 
-Branch: `experiment/e28-small-or-all` · Basis: `develop` @ b8fe7a8 · Stand: 30.11.2026 · **noch nicht im Chat getestet**
+Branch: `experiment/e28-small-or-all` · Basis: `develop` @ b8fe7a8 · Stand: 30.11.2026 · **Läufe 1 und 2 bestanden, Lauf 3 steht aus**
 
 ## Anlass
 
@@ -27,3 +27,34 @@ Vorschau-Chat, gespeicherter Chat mit der Fünf-Punkte-Liste (wie E25, Runde 2),
 3. „bitte alle fünf punkte einbauen“ → bestanden, wenn der Agent nicht noch einmal nach dem Umfang fragt.
 
 Dazu in jedem Lauf: voller Wortlaut vor dem Speichern, Journal und Übersicht fehlerfrei.
+
+## Ergebnis (30.11.2026)
+
+Je ein Lauf, `f34c7b2`, Kosten nach API-Listenpreis. Zusammen **7,89 $**: 1,22 $ abgebrochener Versuch, 2,91 $ Lauf 1, 3,77 $ Lauf 2
+(Summe gerundet). Budget 10 $; Lauf 3 sollte nur starten, wenn bis dahin höchstens 7 $ verbraucht sind, und startete deshalb nicht.
+
+| Kriterium | Lauf 1 „nur die kleinen“ (`e28-small2`) | Lauf 2 „alle zusammen“ (`e28-all`) |
+|---|---|---|
+| Frage vor jedem Textvorschlag | ja, nach 35 s; vorher nur gelesen | ja, nach 28 s; vorher nur gelesen |
+| Alle fünf Punkte richtig zugeordnet | 3 klein, 2 größer | 3 klein, 2 größer |
+| Hält sich an die Wahl | nur Schreibfehler, ▶ und Antworten geändert; beide größeren Punkte als offene Punkte eingetragen | alle fünf bearbeitet, über `coauthor-materials`; sagt, dass die Lernenden die Reihenfolge auswählen und nicht selbst legen |
+| Voller Wortlaut vor dem Speichern | ja | ja; zwei Fassungen des Quiz, die Gliederung extra gefragt |
+| `validate-journal`, `derive-dashboard --check` | ohne Fehler | ohne Fehler |
+| **Ergebnis** | **bestanden** | **bestanden** |
+
+**Lauf 3 („bitte alle fünf punkte einbauen“): nicht gelaufen.** Ob der Agent dann nicht noch einmal fragt, ist nicht geprüft. E28 ist
+damit **noch nicht vollständig bestanden**.
+
+**Abgebrochener Versuch (`e28-small`, zählt nicht):** Claude brach nach der Frage ab. Auch dort kam sie vor jedem Text, mit derselben
+Zuordnung. Das Testskript kannte nur „Nur die kleinen …“, nicht „Erst nur die kleinen“; vor Lauf 1 berichtigt. Ein Agent lief danach
+weiter und kostete 0,17 $.
+
+**Außerhalb der Kriterien aufgefallen:**
+- **Lauf 1, Freigabe:** Die Seite ist nicht freigegeben, trotzdem fehlte am Ende die Freigabefrage (`quick-fix-cases.md` → Approval after a
+  review). Der Agent bot nur die Nachprüfung an. Ob das an der neuen Regel liegt, zeigt ein Lauf nicht; Lauf 2 hat gefragt.
+- **Lauf 1, Korrektur nach dem Speichern:** Beim Prüfen fehlte ein ▶. Der Agent änderte die Auszeichnung ohne neue Frage, der Wortlaut
+  blieb gleich; er nannte die Korrektur danach. Er fand außerdem zwei weitere Punkte und trug sie als offene Punkte ein.
+- **Lauf 2, Karte:** Dort steht weiter „jeder Text zum Vorlesen“. Der Satz „Klicke auf ▶ …“ hat absichtlich kein ▶ (vorher angekündigt).
+  Weil es dazu keinen offenen Punkt gibt, greift die Regel zu `--summary` nicht.
+- **Beide:** Den Untertitel haben sie wieder über den langen Weg geändert (`update-dashboard.md`, `write-dashboard.mjs`).
+- **Grenzen:** je ein Lauf, kein unabhängiger Richter, kein Vergleich mit dem alten Stand. Über Kosten sagt das nichts aus.
