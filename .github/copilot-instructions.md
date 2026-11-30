@@ -4709,7 +4709,7 @@ run"). Read with that task, completely; its Inputs, Output, Validation Storage a
    1. [Concrete action with file reference]
    ```
 
-   **Course result:** the worst of (a) the course-level checks, rated with `result_rules` of `templates/session-validation.yaml`, and (b) every unit's current report — a unit with an open ⏳ item or Done ❌ makes the course FAIL (publishing waits for it), a unit whose outcome says "short re-check open" gives PASS with concerns (resolved only by running the re-check, never accepted as is), open pedagogical concerns of a unit or of the course give PASS with concerns, otherwise PASS. On the design track the design course result applies instead (Design track: design check only).
+   **Course result:** the worst of (a) the course-level checks, rated with `result_rules` of `templates/session-validation.yaml`, and (b) every unit's current report — a unit with `Result: FAIL`, an open ⏳ item or no current report makes the course FAIL (publishing waits for it); Done ❌ alone decides nothing: a unit whose outcome says "short re-check open" gives PASS with concerns (resolved only by running the re-check, never accepted as is), open pedagogical concerns of a unit or of the course give PASS with concerns, otherwise PASS. On the design track the design course result applies instead (Design track: design check only).
 10. Run `tasks/update-dashboard.md` to update `journal.md` → `## Dashboard` in place (validation state, publishing gate, session progress).
 11. After all session validation reports and the latest summary are created: suggest next step. The completion message links the summary's own heading (the full anchor of `### Latest Validation Summary…`), never the `## Validation` slide above it. A duration it names is measured (`data/agent-links.md` → Durations).
     - If issues exist: per unit as in session mode step 8 — ✏️ `:quick-fix {number}` when every open point of the unit is one quick-fix change, otherwise `:coauthor-materials {number}` — then rerun `:validate-course`.
@@ -4723,7 +4723,7 @@ Applies only when `:validate-course` runs directly in course mode. Called as a s
 
 **Loop:** Repeat "fix `[mechanical]` issues → rerun `:validate-course`" until every `[mechanical]`-tagged item in `checklists/course-quality-checklist.md` passes (`Mechanical open: 0` in the summary), or after 5 iterations — whichever comes first.
 
-- **Confirm each round of fixes:** before the first change of a round, list its fixes (unit, page title, before → after) in **one** chat confirmation, as step 4b does; the changes follow `tasks/quick-fix.md` (that confirmation covers its scope and save confirmation). Declined fixes leave the loop and count as found.
+- **Confirm each round of fixes:** before the first change of a round, list its fixes (unit, page title, before → after) in **one** chat confirmation, as step 4b does (an approved unit too); the changes follow `tasks/quick-fix.md` (that confirmation covers its scope and save confirmation). Declined fixes leave the loop and count as found.
 
 - In scope for the loop: LiaScript syntax findings from `tasks/validate-syntax.md`, broken links/alt text, a required element that is present but malformed (wrong syntax, missing label), structural gaps — everything tagged `[mechanical]`. A required element that is **missing** is missing content: it goes to the instructor (next item). `[advisory]` items such as the duration flag are not in scope: the loop cannot fix them without inventing or cutting content.
 - Items only the instructor can resolve are not in scope either, even when tagged `[mechanical]` — missing content or a missing unit, an approval, an answer (e.g. "all sessions Done", "no session without material"). List them at once; if only such items remain, stop now — further iterations would change nothing.
@@ -4834,7 +4834,7 @@ Rules:
    - [ ] The project metadata header includes the matching `import: {url}` line for every documented template — briefs `### {id} (in development)` are exempt: they have no import yet
    - [ ] Template use follows the examples and constraints documented in `## Templates`
 
-4b. **Fix during the check** (session mode; not when called from `:build-session`, whose loop fixes mechanical items): before setting the result, offer in **one** chat confirmation to fix every `[mechanical]` finding that needs no content decision (one targeted change each, `tasks/quick-fix.md` steps 2–3, all in one material write; then `check-material` again). Fixed items no longer count (result rule 0) and are listed as fixed during the check. One round, no loop; declined or not cleanly fixed items count as found.
+4b. **Fix during the check** (session mode; not when called from `:build-session`, whose loop fixes mechanical items): before setting the result, offer in **one** chat confirmation to fix every `[mechanical]` finding that needs no content decision (one targeted change each, `tasks/quick-fix.md` steps 2–3, all in one material write; then `check-material` again). Fixed items no longer count (result rule 0) and are listed as fixed during the check. One round, no loop; declined or not cleanly fixed items count as found. **Already approved unit:** that confirmation also says that the approval still applies; the fixes get one dated entry in the session's decisions list in the report's write ("- **{date}:** Corrected during the check: {what} – the approval still applies", translated), never a new approval entry, and the result message repeats it.
 5. Fill `templates/session-validation.yaml` for this session with (design track: the result from the design checks only, content fields "not checked – design track", Design track above):
    - Material path
    - The visible outcome words and the mandatory line "usable with learners now" (template `outcome_words`)
@@ -6571,7 +6571,7 @@ template:
 - [ ] [mechanical] All expected sessions have a row in the overview table
 - [ ] [mechanical] No session marked ✅ Skeleton without a matching `### {number}. {title}` subsection in `journal.md` → `## Sessions`
 - [ ] [mechanical] No session marked ✅ Material without its material document present (`materials/{number}-{slug}/README.md` in multi-file mode, or a matching `##` chapter in root `README.md` in single-file mode)
-- [ ] [mechanical] All sessions marked ✅ Done before publishing
+- [ ] [mechanical] All sessions marked ✅ Done before publishing (Done ❌ only because a unit passed with concerns or its short re-check is open: PASS with concerns, not FAIL)
 
 ## Session Subsections (`journal.md` → `## Sessions`)
 

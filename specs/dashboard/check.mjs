@@ -4726,6 +4726,16 @@ test("add-point --summary: the unit's card no longer contradicts a new point; th
   rmSync(dir, { recursive: true, force: true });
 });
 
+test("the entry of a fix during the check is no approval; next to a real one the unit stays approved (E24-3)", () => {
+  const approval = "- **12.11.2026:** Material freigegeben\n";
+  const approved = readFileSync(fileURLToPath(new URL("./fixtures/journal-mini-approved.md", import.meta.url)), "utf8");
+  assert.ok(approved.includes(approval));
+  for (const entry of ["- **30.11.2026:** Bei der Prüfung korrigiert: Schreibfehler – die Freigabe gilt weiter\n", "- **2026-11-30:** Corrected during the check: typo – the approval still applies\n"]) {
+    assert.equal(readJournal(approved.replace(approval, approval + entry)).units[0].approved, true);
+    assert.equal(readJournal(approved.replace(approval, entry)).units[0].approved, false, entry);
+  }
+});
+
 test("detect-skills names the skills of CLAUDE.md and finds a SKILL.md in a project or user folder (E16)", async () => {
   const here = dirname(fileURLToPath(import.meta.url));
   const { skills, detect } = await import("./detect-skills.mjs");

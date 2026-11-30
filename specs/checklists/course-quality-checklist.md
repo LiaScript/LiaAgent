@@ -65,7 +65,7 @@
 - [ ] [mechanical] All expected sessions have a row in the overview table
 - [ ] [mechanical] No session marked ✅ Skeleton without a matching `### {number}. {title}` subsection in `journal.md` → `## Sessions`
 - [ ] [mechanical] No session marked ✅ Material without its material document present (`materials/{number}-{slug}/README.md` in multi-file mode, or a matching `##` chapter in root `README.md` in single-file mode)
-- [ ] [mechanical] All sessions marked ✅ Done before publishing
+- [ ] [mechanical] All sessions marked ✅ Done before publishing (Done ❌ only because a unit passed with concerns or its short re-check is open: PASS with concerns, not FAIL)
 
 ## Session Subsections (`journal.md` → `## Sessions`)
 
