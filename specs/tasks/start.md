@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The first command in a fresh project folder. After `liadev init` (which puts the teaching agent, the
+The first command in a fresh project folder. After `liamcp init` (which puts the teaching agent, the
 LiaScript skills, `.mcp.json` and the agent settings into the folder) the instructor starts an AI agent in
 that folder and types `start`. This task creates the empty journal if there is none, opens the preview in
 the instructor's own browser and greets them in its chat — from then on the instructor works in the browser.
@@ -25,9 +25,9 @@ the instructor's first message in the session.
 1. **MCP gate closed** (the `liascript` tools `get_state`, `goto` and `chat` are not available): say in the
    terminal, in the language of the instructor's message (English for a bare `start`), in three short lines:
    - the browser chat needs the LiaScript DevServer as a tool of this agent;
-   - if `.mcp.json` is missing: run `liadev init` in this folder first;
+   - if `.mcp.json` is missing: run `liamcp init` in this folder first;
    - otherwise restart the agent in this folder and allow the server `liascript` when asked (Claude Code:
-     at start or with `/mcp`; other agents: register `liadev --mcp --live -i journal.md` as MCP server in
+     at start or with `/mcp`; other agents: register `liamcp --mcp --live -i journal.md` as MCP server in
      their own configuration, as `.mcp.json` shows).
    Do not start a server yourself. Stop.
 2. **Journal:** if `journal.md` does not exist, create it as the byte-for-byte copy of the empty journal:

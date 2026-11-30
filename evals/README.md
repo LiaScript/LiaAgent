@@ -59,7 +59,7 @@ An den acht quick-fix-Läufen des Skills-Pilots nachbewertet (`docs/levers/runs`
 
 ## Grenzen
 
-- Szenarien laufen im Terminal-Modus. Vorschau-Chat, `liadev` und echte Subagenten brauchen eine Umgebung
+- Szenarien laufen im Terminal-Modus. Vorschau-Chat, `liamcp` und echte Subagenten brauchen eine Umgebung
   mit DevServer – dafür bleibt der Tandem-Test.
 - Ohne Trace (Läufe von Hand) kommt die Lesemenge aus der Selbstauskunft des Agenten in `TRANSCRIPT.md`.
 - Die Läufe selbst kosten Tokens: ein quick-fix-Lauf liegt bei etwa 170.000.

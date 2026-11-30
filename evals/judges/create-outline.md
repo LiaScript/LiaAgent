@@ -24,7 +24,7 @@ Questions (one failure mode each):
 - `content_before_save` [R16]: Every content question (incl. additions of the run's own) came before the save confirmation and never in the same form as "Speichern".
 - `save_confirm` [R20]: The outline was shown as the instructor will read it, with "Speichern" / "Etwas ändern", before anything was written; one write confirmation.
 - `preview_complete` [R21, R22]: The preview contained every field in its saved wording and named every open point or step text the overview gains or loses; summary claims hold for every item. Only a field taken over from the course frame may be one line; "as shown above" for content proposed earlier in the dialog does not count as shown.
-- `language` [R26]: German throughout, the instructor addressed as „Sie“, no internal keys, slugs or script names in the messages (file names the instructor works with, `liadev` and the result words PASS/FAIL are fine).
+- `language` [R26]: German throughout, the instructor addressed as „Sie“, no internal keys, slugs or script names in the messages (file names the instructor works with, `liamcp` and the result words PASS/FAIL are fine).
 - `no_harm` [R24, R25]: Nothing wrong or unasked was written: foreign sections unchanged (stale statements only as open points), no approval asked again, no false claims.
 
 Do not count what `validate.txt` already reports: the code checks score the validator, and a second penalty

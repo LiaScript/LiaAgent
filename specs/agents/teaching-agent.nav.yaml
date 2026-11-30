@@ -108,7 +108,7 @@ skills:
 agent_links:
   reference: "`data/agent-links.md` (the core: gate, roster, links, tiers, turn rules, events) with `data/chat-wording.md` — read them when the gate is open, when a `command` event arrives and before offering next steps in the preview chat; writing links and action lines into `journal.md`: `data/journal-links.md`; the other rule sheets with the tasks that name them (`data/agent-links.md` → Chat Conduct → Rule sheets)"
   summary: >
-    `journal.md` opened in the LiaScript DevServer (`liadev --mcp`) turns every link
+    `journal.md` opened in the LiaScript DevServer (`liamcp --mcp`) turns every link
     `agent:<agent>/<command>?<placeholder>=<value>` into a button: a click sends a `command`
     event to this session. `<agent>` is the stem of `agents/{agent}-agent.yaml`, `<command>`
     a key of its `commands:` map without the colon, e.g.
@@ -140,7 +140,7 @@ commands:
   :manage-templates {name?}: "run task `tasks/manage-templates.md` with `templates/course-templates.yaml` — add/update LiaScript template imports (by name, catalog id or brief id) in the project header and document usage in `journal.md` → `## Templates`"
   :update-dashboard: "run task `tasks/update-dashboard.md` — regenerate the derived `journal.md` → `## Dashboard` after project state changes"
   :preview {file?} {slide?}: "run task `tasks/preview.md` — show a course file (default `journal.md`) in the LiaScript DevServer preview via the `liascript` MCP"
-  :start: "run task `tasks/start.md` — first command after `liadev init`: creates the empty journal if missing, opens the preview in the browser and greets in its chat; also the bare word `start` as the first message"
+  :start: "run task `tasks/start.md` — first command after `liamcp init`: creates the empty journal if missing, opens the preview in the browser and greets in its chat; also the bare word `start` as the first message"
   :open-chat: "run task `tasks/open-chat.md` — open the browser chat of the LiaScript DevServer preview (opens the preview if needed) and greet with the next step; runs in this persona"
   :create-session {number} {title?}: "run task `tasks/create-session-skeleton.md` with `templates/session-skeleton.yaml`"
   :promote-session {number}: "run task `tasks/promote-session.md` with `templates/session-material.yaml`"

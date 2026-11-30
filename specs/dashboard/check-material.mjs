@@ -31,7 +31,7 @@ Reads the source (image placeholders, quizzes with identical options, URLs with 
 "(" ")" or spaces, image options without a size limit, hints not read aloud while narrator: is
 set, page photos wider than 500 px, answer patterns: the correct option clearly the longest or built
 differently, the same position several times in a row, gap cards with an article or a capital that tells
-their gap, a gap sentence that also stands as its own line), then renders every slide in the LiaScript DevServer (liadev) with a headless Chrome/Chromium:
+their gap, a gap sentence that also stands as its own line), then renders every slide in the LiaScript DevServer (liamcp) with a headless Chrome/Chromium:
 CHROMIUM_PATH if set, else Playwright's own browser, else a system Chrome/Chromium (images that do
 not load, images over 200 KB, and per quiz and window whether the question line and all options fit
 the visible area – from the top of an image directly above the question, measured at slide open and
@@ -738,7 +738,7 @@ async function main() {
   const target = devServer(file, await freePort());
   const { origin } = target;
   let serverError = null;
-  const server = spawn("liadev", target.args, { cwd: root, stdio: "ignore" });
+  const server = spawn("liamcp", target.args, { cwd: root, stdio: "ignore" });
   // A run stopped from outside (timeout, Ctrl-C, closed terminal) or ended on any other path stops its
   // DevServer too, instead of leaving it on the port: 128 + the signal number as exit code.
   process.on("exit", () => server.kill());
@@ -748,7 +748,7 @@ async function main() {
   try {
     try { browser = await launch(chromium); } catch (error) { return report(file, analysis, null, error.message); }
     await new Promise(done => setTimeout(done, 3500));
-    if (serverError) return report(file, analysis, null, `the LiaScript DevServer (liadev) did not start: ${serverError.code ?? serverError.message}`);
+    if (serverError) return report(file, analysis, null, `the LiaScript DevServer (liamcp) did not start: ${serverError.code ?? serverError.message}`);
     const page = await browser.newPage({ viewport: sizes[0] });
     const missing = new Set();
     const notFound = new Set();
@@ -779,7 +779,7 @@ async function main() {
     try {
       await page.goto(target.url, { waitUntil: "domcontentloaded" });
     } catch (error) {
-      return report(file, analysis, null, `the LiaScript DevServer (liadev) did not answer: ${error.message.split("\n")[0]}`);
+      return report(file, analysis, null, `the LiaScript DevServer (liamcp) did not answer: ${error.message.split("\n")[0]}`);
     }
     await page.waitForTimeout(4000);
     const slides = await page.evaluate(() => Array.from(document.querySelectorAll("a.lia-toc__link")).map(a => a.innerText.trim()).filter(Boolean));

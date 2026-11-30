@@ -44,7 +44,7 @@ Dashboard, in the session action lines and in the chat offers of every agent
      only, no command in code font (`data/chat-wording.md` → Commands stay off the chat)
      (e.g. `agent:artist/preview` while the Artist works).
 4. **MCP gate closed:** tell the instructor how to open the file:
-   `liadev --live -i {file}` (LiaScript DevServer), or the VS Code LiaScript
+   `liamcp --live -i {file}` (LiaScript DevServer), or the VS Code LiaScript
    preview. Do not start a server yourself.
 
 ## Rules

@@ -144,14 +144,14 @@ test("commands never stand in the chat, only in journal.md after their link", ()
   }
 });
 
-test("start: the first command after liadev init creates the empty journal, opens the browser and greets in the chat", () => {
+test("start: the first command after liamcp init creates the empty journal, opens the browser and greets in the chat", () => {
   const task = read("tasks/start.md");
-  for (const phrase of ["`cp specs/templates/journal.md journal.md`", "run `liadev init` in this folder first", "`tasks/open-chat.md` steps 2–5", "Language before the frame", "Do not start a server yourself"]) assert.ok(task.includes(phrase), `tasks/start.md lost: ${phrase}`);
+  for (const phrase of ["`cp specs/templates/journal.md journal.md`", "run `liamcp init` in this folder first", "`tasks/open-chat.md` steps 2–5", "Language before the frame", "Do not start a server yourself"]) assert.ok(task.includes(phrase), `tasks/start.md lost: ${phrase}`);
   const yaml = teachingAgent();
   assert.match(yaml, /^ {2}:start: "run task `tasks\/start\.md`/m);
   assert.match(yaml, /on_activation:\n\s+- "If the instructor's first message is only `start`/, "start is the first activation rule");
   assert.match(read("data/agent-links.md"), /\| \*\*run\*\* \|[^\n]*`start`/);
-  assert.match(read("data/agent-links.md"), /`liadev init` in an empty folder/);
+  assert.match(read("data/agent-links.md"), /`liamcp init` in an empty folder/);
 });
 
 test("build-session reads what its check step needs: every file the Inputs of validate-course name (R12-SP101)", () => {

@@ -319,7 +319,7 @@ skills:
 agent_links:
   reference: "`data/agent-links.md` (the core: gate, roster, links, tiers, turn rules, events) with `data/chat-wording.md` — read them when the gate is open, when a `command` event arrives and before offering next steps in the preview chat; writing links and action lines into `journal.md`: `data/journal-links.md`; the other rule sheets with the tasks that name them (`data/agent-links.md` → Chat Conduct → Rule sheets)"
   summary: >
-    `journal.md` opened in the LiaScript DevServer (`liadev --mcp`) turns every link
+    `journal.md` opened in the LiaScript DevServer (`liamcp --mcp`) turns every link
     `agent:<agent>/<command>?<placeholder>=<value>` into a button: a click sends a `command`
     event to this session. `<agent>` is the stem of `agents/{agent}-agent.yaml`, `<command>`
     a key of its `commands:` map without the colon, e.g.
@@ -351,7 +351,7 @@ commands:
   :manage-templates {name?}: "run task `tasks/manage-templates.md` with `templates/course-templates.yaml` — add/update LiaScript template imports (by name, catalog id or brief id) in the project header and document usage in `journal.md` → `## Templates`"
   :update-dashboard: "run task `tasks/update-dashboard.md` — regenerate the derived `journal.md` → `## Dashboard` after project state changes"
   :preview {file?} {slide?}: "run task `tasks/preview.md` — show a course file (default `journal.md`) in the LiaScript DevServer preview via the `liascript` MCP"
-  :start: "run task `tasks/start.md` — first command after `liadev init`: creates the empty journal if missing, opens the preview in the browser and greets in its chat; also the bare word `start` as the first message"
+  :start: "run task `tasks/start.md` — first command after `liamcp init`: creates the empty journal if missing, opens the preview in the browser and greets in its chat; also the bare word `start` as the first message"
   :open-chat: "run task `tasks/open-chat.md` — open the browser chat of the LiaScript DevServer preview (opens the preview if needed) and greet with the next step; runs in this persona"
   :create-session {number} {title?}: "run task `tasks/create-session-skeleton.md` with `templates/session-skeleton.yaml`"
   :promote-session {number}: "run task `tasks/promote-session.md` with `templates/session-material.yaml`"
@@ -2925,7 +2925,7 @@ The track decides how much of the journal the course needs: the full track (a co
     - Leave `* __Template selection:__ open` as it is — the selection for the learning activities follows after the didactics (`:suggest-templates`), which recognises the templates documented here
 11. Set `language:` in the metadata header to the course language code; if it is not English, the journal's own texts follow the course language in terminal mode too. **With a language pack** (`specs/templates/i18n/<code>.json`) it already ran in step 9 (or at the language switch); then only the unit word is left: in the pack's `unitLines`, replace its `unitWord` by the word of `sessions-called` (one map, one write; a line the save already replaced — the `## Sessions` note in the mini and design tracks — stays out of the map, or the all-or-nothing map fails). **Without a pack**, apply the journal part of `data/chat-language.md` → "Language before the frame": the course title, the welcome paragraph and its start link, a translated suffix for every fixed `##` / `###` heading (English key first), the one-line notes of unfilled sections and fixed placeholder lines such as the "course check not yet run" line under `## Validation`; headings that name a template keep that name (e.g. `### Dashboard` under `## Templates`), while placeholder values such as "none yet" are translated — except the `__State:__` value under `## Publishing`, an English key (`not published` / `published on …`) read by the dashboard; also the explanatory paragraphs under `## Templates` and `## Agents`, their visible values and boundary lines, and the `<summary>` labels of technical blocks. English stay only keys that tasks read: `__Customization Status:__` (active / inactive), `__State:__`, `Mode:` / `Result:`, and the header rows of technical tables; all line changes in one `localize-journal.mjs` map (`data/chat-language.md` → Language before the frame → Do it fast), never one edit per line and never a rewrite of the file. The chat-only parts of that rule (`lang` for the chat tool, roster labels) apply only with the MCP gate open. Then run `tasks/update-dashboard.md` to regenerate the `## Dashboard` JSON data block.
 12. 🎛️ If no `.mcp.json` exists in the project root and the MCP gate is closed (see `data/agent-links.md`), offer the live dashboard once (single choice):
-   1. **Yes** — read `templates/mcp.json` and write it as `.mcp.json` with the file-write tool (no shell copy). Then explain: requires the LiaScript DevServer (`npm install -g @liascript/devserver`); restart the agent (Claude Code: `claude --dangerously-load-development-channels server:liascript`) so `journal.md` opens in the browser with clickable actions.
+   1. **Yes** — read `templates/mcp.json` and write it as `.mcp.json` with the file-write tool (no shell copy). Then explain: requires the LiaScript DevServer (`npm install -g @liascript/mcp`); restart the agent (Claude Code: `claude --dangerously-load-development-channels server:liascript`) so `journal.md` opens in the browser with clickable actions.
    2. **No / later** — continue in the terminal; links in `journal.md` stay readable as commands.
 13. Confirm completion and suggest the next step based on course type:
     - **lecture-series / workshop** → `:create-outline`
@@ -3258,7 +3258,7 @@ Dashboard, in the session action lines and in the chat offers of every agent
      only, no command in code font (`data/chat-wording.md` → Commands stay off the chat)
      (e.g. `agent:artist/preview` while the Artist works).
 4. **MCP gate closed:** tell the instructor how to open the file:
-   `liadev --live -i {file}` (LiaScript DevServer), or the VS Code LiaScript
+   `liamcp --live -i {file}` (LiaScript DevServer), or the VS Code LiaScript
    preview. Do not start a server yourself.
 
 ## Rules
@@ -4039,7 +4039,7 @@ After each section is saved, print a brief progress line:
    > "Next step: `:coauthor-materials 1` to start with Session 1."
 
 2. 🎛️ If no `.mcp.json` exists in the project root and the MCP gate is closed (see `data/agent-links.md`), offer the live dashboard once (single choice):
-   1. **Yes** — read `templates/mcp.json` and write it as `.mcp.json` with the file-write tool (no shell copy). Then explain: requires the LiaScript DevServer (`npm install -g @liascript/devserver`); restart the agent (Claude Code: `claude --dangerously-load-development-channels server:liascript`) so `journal.md` opens in the browser with clickable actions.
+   1. **Yes** — read `templates/mcp.json` and write it as `.mcp.json` with the file-write tool (no shell copy). Then explain: requires the LiaScript DevServer (`npm install -g @liascript/mcp`); restart the agent (Claude Code: `claude --dangerously-load-development-channels server:liascript`) so `journal.md` opens in the browser with clickable actions.
    2. **No / later** — continue in the terminal; links in `journal.md` stay readable as commands.
 3. Offer a note save:
    > "Should I save the course structure decisions as a Decision Note? (`:save-decision course-structure`)"
@@ -4067,7 +4067,7 @@ After each section is saved, print a brief progress line:
 
 ## Purpose
 
-The first command in a fresh project folder. After `liadev init` (which puts the teaching agent, the
+The first command in a fresh project folder. After `liamcp init` (which puts the teaching agent, the
 LiaScript skills, `.mcp.json` and the agent settings into the folder) the instructor starts an AI agent in
 that folder and types `start`. This task creates the empty journal if there is none, opens the preview in
 the instructor's own browser and greets them in its chat — from then on the instructor works in the browser.
@@ -4090,9 +4090,9 @@ the instructor's first message in the session.
 1. **MCP gate closed** (the `liascript` tools `get_state`, `goto` and `chat` are not available): say in the
    terminal, in the language of the instructor's message (English for a bare `start`), in three short lines:
    - the browser chat needs the LiaScript DevServer as a tool of this agent;
-   - if `.mcp.json` is missing: run `liadev init` in this folder first;
+   - if `.mcp.json` is missing: run `liamcp init` in this folder first;
    - otherwise restart the agent in this folder and allow the server `liascript` when asked (Claude Code:
-     at start or with `/mcp`; other agents: register `liadev --mcp --live -i journal.md` as MCP server in
+     at start or with `/mcp`; other agents: register `liamcp --mcp --live -i journal.md` as MCP server in
      their own configuration, as `.mcp.json` shows).
    Do not start a server yourself. Stop.
 2. **Journal:** if `journal.md` does not exist, create it as the byte-for-byte copy of the empty journal:
@@ -4299,7 +4299,7 @@ This is a try-out in the preview, not a feature for learners: learners do not ge
 
 ## Steps
 
-0. **Preview required.** This task needs the MCP gate (`liascript` tools `get_state`, `goto`, `chat`, see `data/agent-links.md`). Without it, do not offer it; if the instructor asks, say in one line that trying a unit as a learner needs the LiaScript DevServer preview (`liadev --mcp`) and offer `:review-as-persona` as the terminal alternative.
+0. **Preview required.** This task needs the MCP gate (`liascript` tools `get_state`, `goto`, `chat`, see `data/agent-links.md`). Without it, do not offer it; if the instructor asks, say in one line that trying a unit as a learner needs the LiaScript DevServer preview (`liamcp --mcp`) and offer `:review-as-persona` as the terminal alternative.
 1. **Trigger.** Run when the instructor asks to try the material as a learner, or asks for a tutor, companion or learning partner — or offer it once after a unit check has passed. Tier: *start interview* (no start confirmation).
 2. **Honest frame** (1–2 sentences, plain words): the companion exists only in this preview. With the planned publishing path (name it: web page, learning-platform package …) learners have no chat. In this preview the planning conversation stays visible above the companion; the learners' published page has no chat at all. Say what can be carried over into the material later (step 7).
 3. **Choose the companion** (one form, plus one free line):
@@ -5849,7 +5849,7 @@ _No notes yet._
 {
   "mcpServers": {
     "liascript": {
-      "command": "liadev",
+      "command": "liamcp",
       "args": ["--mcp", "--live", "-i", "journal.md"]
     }
   }
@@ -6652,9 +6652,9 @@ in the current session.
   or `wait_for_event`) is explained by the server's own instructions — follow
   them, do not duplicate them here.
 
-Setup for the instructor: `liadev init` in an empty folder puts the teaching agent, the skills,
+Setup for the instructor: `liamcp init` in an empty folder puts the teaching agent, the skills,
 `.mcp.json` and the agent settings there; then start the agent in that folder and type `start`
-(`tasks/start.md`: empty journal, browser, chat). Without `liadev init`: `templates/mcp.json` → copy to
+(`tasks/start.md`: empty journal, browser, chat). Without `liamcp init`: `templates/mcp.json` → copy to
 `.mcp.json` in the project root (offered by `:init-course` and `:scaffold`). Claude Code receives
 clicks immediately when started with
 `claude --dangerously-load-development-channels server:liascript`.
@@ -7028,7 +7028,7 @@ The wording of this section is canonical; tasks that run `check-material.mjs` po
   `npm i -D playwright`, then `npx playwright install chromium` (about 150 MB). Without a
   `package.json` run `npm init -y` first; add `node_modules/` to the `.gitignore`.
 - **Never run** a step with `sudo` or `--with-deps` — only name it.
-- **Any other reason** (e.g. the preview server `liadev` is not found): no offer; say in one line, in plain words, that the page was checked in the source only, and why.
+- **Any other reason** (e.g. the preview server `liamcp` is not found): no offer; say in one line, in plain words, that the page was checked in the source only, and why.
 - **Declined** (or no shell): do not ask again in this conversation; say in one line what
   was checked instead, as before.
 - **`build-session`** runs on its own, so it asks once in the terminal **before** the run.

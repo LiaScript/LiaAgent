@@ -890,7 +890,7 @@ test("check-material: a material LiaScript cannot read is an error (exit 1); a c
   assert.match(notPossible("no installed Playwright found (npx playwright … installs one)"), /^Rendered check not possible: no installed Playwright found .*\. Install a browser with "npx playwright install chromium"/);
   assert.match(notPossible("Playwright has no browser of its own and no system Chrome/Chromium was found"), /npx playwright install chromium/);
   assert.equal(notPossible("the LiaScript DevServer did not load a.md (HTTP 404)"), "Rendered check not possible: the LiaScript DevServer did not load a.md (HTTP 404).");
-  assert.doesNotMatch(notPossible("the LiaScript DevServer (liadev) did not start: ENOENT"), /npx playwright/);
+  assert.doesNotMatch(notPossible("the LiaScript DevServer (liamcp) did not start: ENOENT"), /npx playwright/);
   assert.equal(reportFailure({ kind: "unreadable", text: "x" }).exit, 1);
   assert.equal(reportFailure({ kind: "not-loaded", text: "x" }).exit, 2);
   assert.equal(reportFailure("no installed Playwright found").exit, 2);
@@ -910,12 +910,12 @@ test("check-material starts its DevServer on a free port and stops it when the r
   assert.ok(Number.isInteger(port) && port > 0 && port !== taken);
   const source = readFileSync(fileURLToPath(new URL("./check-material.mjs", import.meta.url)), "utf8");
   assert.match(source, /devServer\(file, await freePort\(\)\)/, "a fixed port reaches a leftover server of another project, which then answers instead");
-  // A fake liadev on PATH that stays alive and a Playwright whose browser never starts: the run waits with its
+  // A fake liamcp on PATH that stays alive and a Playwright whose browser never starts: the run waits with its
   // server up; stopping the run must stop the server too.
   const dir = mkdtempSync(join(tmpdir(), "dashboard-stop-"));
   const bin = join(dir, "bin");
   mkdirSync(bin);
-  writeFileSync(join(bin, "liadev"), `#!${process.execPath}\nrequire("node:fs").writeFileSync(${JSON.stringify(join(dir, "pid"))}, String(process.pid) + " " + process.argv.slice(2).join(" "));\nsetInterval(() => {}, 1000);\n`, { mode: 0o755 });
+  writeFileSync(join(bin, "liamcp"), `#!${process.execPath}\nrequire("node:fs").writeFileSync(${JSON.stringify(join(dir, "pid"))}, String(process.pid) + " " + process.argv.slice(2).join(" "));\nsetInterval(() => {}, 1000);\n`, { mode: 0o755 });
   writeFileSync(join(dir, "playwright.cjs"), "module.exports = { chromium: { launch: () => new Promise(() => {}) } };\n");
   writeFileSync(join(dir, "README.md"), "# A\n\nText.\n");
   const script = fileURLToPath(new URL("./check-material.mjs", import.meta.url));
