@@ -189,7 +189,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       console.log((check.stdout + check.stderr).trim().split("\n").filter(line => /^(- |Warnings|Hints|ERRORS|Exit code)/.test(line)).join("\n"));
       // The subtitle is the agent's text, so no script corrects it (T7-01).
       const subtitle = overview.text.match(/^ {2}"subtitle": (".*"),?$/m)?.[1];
-      if (subtitle) console.log(`Subtitle (not derived): ${subtitle} – if it no longer holds, replace it in the map (tasks/quick-fix.md → One journal write per fix).`);
+      if (subtitle) console.log(`Subtitle (not derived): ${subtitle} – if it no longer holds, change it in the draft (tasks/update-dashboard.md step 8) after the other journal lines and run node specs/dashboard/write-dashboard.mjs .cache/dashboard.json; the map refuses lines of the Dashboard block and then writes nothing.`);
       console.log("The overview is current – write it again only for an item written by hand (tasks/quick-fix.md → Inputs).");
     } else console.log(`Overview not written (${overview.why}): run node specs/dashboard/derive-dashboard.mjs --write.`);
   } catch (error) {

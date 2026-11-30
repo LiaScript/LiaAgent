@@ -4604,6 +4604,34 @@ test("record-change (E10): the overview in the same write – one re-check point
   rmSync(dir, { recursive: true, force: true });
 });
 
+test("record-change: the way its subtitle hint names really changes the subtitle (the replacement map cannot)", () => {
+  const here = dirname(fileURLToPath(import.meta.url));
+  const dir = mkdtempSync(join(tmpdir(), "record-change-hint-"));
+  const file = join(dir, "journal.md");
+  writeFileSync(file, readFileSync(join(here, "fixtures/journal-mini-approved.md"), "utf8"));
+  writeFileSync(join(dir, "README.md"), "# Der Wasserkreislauf\n"); // the unit's material, else the validator stops the write
+  const run = (script, ...args) => spawnSync(process.execPath, [join(here, script), ...args], { cwd: dir, encoding: "utf8" });
+  const recorded = run("record-change.mjs", "1", "--page", "Wo ist das Wasser?", "--change", "Tippfehler", "--checked", "Quelltext", "--date", "24.11.2026");
+  const hint = recorded.stdout.split("\n").find(line => line.startsWith("Subtitle (not derived)"));
+  assert.ok(hint, recorded.stdout);
+  const block = () => JSON.parse(readFileSync(file, "utf8").match(/```json @Dashboard\.View\n([\s\S]*?)\n```/)[1]);
+  const subtitle = "Nach der Änderung ist die kurze Nachprüfung offen.";
+  // The map refuses the Dashboard block and then writes nothing: the hint must not send the agent there.
+  const line = readFileSync(file, "utf8").split("\n").find(text => text.startsWith('  "subtitle": '));
+  writeFileSync(join(dir, "map.json"), JSON.stringify({ replace: [[line, `  "subtitle": ${JSON.stringify(subtitle)},`]] }));
+  assert.equal(run("localize-journal.mjs", "map.json").status, 2);
+  assert.doesNotMatch(hint, /replace it in the map/);
+  // The command is taken from the hint itself, so text and behaviour cannot drift apart.
+  const [, script, draft] = hint.match(/node specs\/dashboard\/([\w-]+\.mjs) (\S+\.json)/) ?? [];
+  assert.ok(script && draft, `the hint names no command: ${hint}`);
+  mkdirSync(dirname(join(dir, draft)), { recursive: true });
+  writeFileSync(join(dir, draft), JSON.stringify({ ...block(), subtitle }));
+  const written = run(script, draft);
+  assert.equal(written.status, 0, written.stdout + written.stderr);
+  assert.equal(block().subtitle, subtitle);
+  rmSync(dir, { recursive: true, force: true });
+});
+
 test("close-recheck (E12): closes a passed short re-check in one write, overview included; refuses without an open re-check", () => {
   const here = dirname(fileURLToPath(import.meta.url));
   const dir = mkdtempSync(join(tmpdir(), "close-recheck-"));
