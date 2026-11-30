@@ -6,9 +6,10 @@
 //
 //   node specs/dashboard/add-point.mjs <unit> --topic <slug> --title "<short title>" --page "<page title>"
 //        --finding "<the finding in plain words>" [--why "<why it matters>"] [--fix "<quick-fix description>"]
-//        [--label "<button label>"]
+//        [--label "<button label>"] [--summary "<sentence>"]
 //   node specs/dashboard/add-point.mjs <unit> --from <findings.json>
 //        several findings in one write: a JSON list of {topic, title, page, finding, why?, fix?, label?}
+// --summary (with both forms) replaces the text on the unit's card in the same write, when a point contradicts it.
 import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -43,11 +44,16 @@ export function findingPoint({ unit, topic, title, page, finding, why, fix, labe
   return item;
 }
 
-export function addPoint(text, item, dir) {
+export function addPoint(text, item, dir, { unit, summary } = {}) {
   const block = /```json @Dashboard\.View\n([\s\S]*?)\n```/;
   const raw = text.match(block)?.[1];
   if (!raw) throw new Error("no Dashboard block");
   const data = JSON.parse(raw);
+  const card = data.units?.find(entry => String(entry.id) === String(unit));
+  if (summary) {
+    if (!card) throw new Error(`no unit ${unit} in the overview – nothing was written`);
+    card.summary = summary;
+  }
   data.decisions = Array.isArray(data.decisions) ? data.decisions : [];
   const at = data.decisions.findIndex(old => old?.key === item.key);
   const replaced = at >= 0;
@@ -59,7 +65,7 @@ export function addPoint(text, item, dir) {
     const derived = deriveForJournal(candidate, data);
     if (derived.missing.length) throw new Error("words still to write – use write-dashboard.mjs (tasks/update-dashboard.md)");
     const next = text.replace(block, () => "```json @Dashboard.View\n" + JSON.stringify(derived.data, null, 2) + "\n```");
-    return { text: patchJournal(next, derived.journal, derived).source, replaced, fields: derived.changes.length };
+    return { text: patchJournal(next, derived.journal, derived).source, replaced, fields: derived.changes.length, summary: card?.summary };
   } finally { rmSync(candidate, { force: true }); }
 }
 
@@ -70,7 +76,12 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const from = option("from");
   const [topic, title, page, finding] = ["topic", "title", "page", "finding"].map(option);
   if (!unit || !(from || (topic && title && page && finding))) {
-    console.error('usage: node specs/dashboard/add-point.mjs <unit> --topic <slug> --title "<short title>" --page "<page title>" --finding "<the finding in plain words>" [--why "…"] [--fix "<quick-fix description>"] [--label "…"]\n       node specs/dashboard/add-point.mjs <unit> --from <findings.json>   (several findings, one write)');
+    console.error('usage: node specs/dashboard/add-point.mjs <unit> --topic <slug> --title "<short title>" --page "<page title>" --finding "<the finding in plain words>" [--why "…"] [--fix "<quick-fix description>"] [--label "…"] [--summary "<sentence>"]\n       node specs/dashboard/add-point.mjs <unit> --from <findings.json>   (several findings, one write)');
+    process.exit(2);
+  }
+  const summary = option("summary")?.trim();
+  if (args.includes("--summary") && (!summary || summary.startsWith("--"))) {
+    console.error("add-point: --summary needs a sentence – nothing was written");
     process.exit(2);
   }
   const file = resolve("journal.md");
@@ -80,18 +91,20 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   try {
     const list = from ? JSON.parse(readFileSync(resolve(from), "utf8")) : [{ topic, title, page, finding, why: option("why"), fix: option("fix"), label: option("label") }];
     if (!Array.isArray(list) || !list.length) throw new Error("--from needs a JSON list of findings");
-    let text = source, fields = 0;
+    let text = source, fields = 0, cardText;
     const done = [];
     for (const entry of list) {
       for (const key of ["topic", "title", "page", "finding"]) if (!entry?.[key]) throw new Error(`a finding lacks "${key}"`);
       const item = findingPoint({ unit, ...entry, language: journal.language });
-      const result = addPoint(text, item, dirname(file));
-      text = result.text; fields = result.fields;
+      const result = addPoint(text, item, dirname(file), { unit, summary });
+      text = result.text; fields = result.fields; cardText = result.summary;
       done.push(`${result.replaced ? "replaced" : "added"} ${item.key} (${item.title})`);
     }
     writeFileSync(file, text);
     countWrite(dirname(file), "add-point.mjs", "journal.md");
     console.log(`${done.length === 1 ? done[0][0].toUpperCase() + done[0].slice(1) : `${done.length} open points: ${done.join("; ")}`} – one write; ${fields} derived field${fields === 1 ? "" : "s"} set.`);
+    if (summary) console.log(`Card text of unit ${unit}: ${JSON.stringify(summary)}`);
+    else if (cardText) console.log(`Card text of unit ${unit} (not derived): ${JSON.stringify(cardText)} – if a point contradicts it, run the same call again with --summary "<sentence>" (the points are replaced, not doubled).`);
     const check = spawnSync(process.execPath, [resolve(dirname(fileURLToPath(import.meta.url)), "validate-journal.mjs"), file], { encoding: "utf8" });
     console.log((check.stdout + check.stderr).trim().split("\n").filter(line => /^(- |Warnings|Hints|ERRORS|Exit code)/.test(line)).join("\n"));
   } catch (error) {

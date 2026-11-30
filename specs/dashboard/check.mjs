@@ -4690,6 +4690,42 @@ test("add-point (E10b): one decide point for a finding outside a change, overvie
   rmSync(dir, { recursive: true, force: true });
 });
 
+test("add-point --summary: the unit's card no longer contradicts a new point; the way the script names works (T9-01)", () => {
+  const here = dirname(fileURLToPath(import.meta.url));
+  const dir = mkdtempSync(join(tmpdir(), "add-point-summary-"));
+  const file = join(dir, "journal.md");
+  const start = readFileSync(join(here, "fixtures/journal-mini-approved.md"), "utf8");
+  writeFileSync(file, start);
+  const point = ["1", "--topic", "vorlesen", "--title", "Zwei Textstellen ohne Vorlesen", "--page", "Wo ist das Wasser?", "--finding", "Zwei Stellen werden nicht vorgelesen"];
+  const add = (...more) => spawnSync(process.execPath, [join(here, "add-point.mjs"), ...point, ...more], { cwd: dir, encoding: "utf8" });
+  const data = () => JSON.parse(readFileSync(file, "utf8").match(/```json @Dashboard\.View\n([\s\S]*?)\n```/)[1]);
+  for (const more of [["--summary"], ["--summary", " "], ["--summary", "--fix"]]) {
+    assert.equal(add(...more).status, 2, more.join(" "));
+    assert.equal(readFileSync(file, "utf8"), start, "a missing text changes nothing");
+  }
+  const first = add();
+  assert.equal(first.status, 0, first.stderr);
+  assert.match(data().units[0].summary, /jeder Text zum Vorlesen/, "the fixture contradicts the point");
+  const hint = first.stdout.split("\n").find(line => line.startsWith("Card text of unit 1 (not derived)"));
+  assert.ok(hint?.includes("jeder Text zum Vorlesen"), first.stdout);
+  // The option is taken from the hint, so its words and the behaviour cannot drift apart.
+  const option = hint.match(/run the same call again with (--\w+)/)?.[1];
+  assert.ok(option, hint);
+  const summary = "Drei Folien und ein Quiz; \"Vorlesen\" ist noch unvollständig.";
+  const second = add(option, summary);
+  assert.equal(second.status, 0, second.stderr);
+  assert.doesNotMatch(second.stdout, /not derived/);
+  assert.equal(data().units[0].summary, summary);
+  assert.equal(data().decisions.filter(entry => entry.key === "finding-1-vorlesen").length, 1, "replaced, not doubled");
+  assert.equal(readFileSync(file, "utf8").match(/\*\*Ergebnis:\*\* bestanden \(12\.11\.2026\)/g).length, start.match(/\*\*Ergebnis:\*\* bestanden \(12\.11\.2026\)/g).length, "the report stays");
+  assert.equal(spawnSync(process.execPath, [join(here, "derive-dashboard.mjs"), "--check", "journal.md"], { cwd: dir, encoding: "utf8" }).status, 0);
+  writeFileSync(join(dir, "f.json"), JSON.stringify([{ topic: "tipp", title: "Tipp", page: "Quiz", finding: "Ohne Vorlesen" }]));
+  const listed = spawnSync(process.execPath, [join(here, "add-point.mjs"), "1", "--from", "f.json", "--summary", "Drei Folien und ein Quiz."], { cwd: dir, encoding: "utf8" });
+  assert.equal(listed.status, 0, listed.stderr);
+  assert.equal(data().units[0].summary, "Drei Folien und ein Quiz.");
+  rmSync(dir, { recursive: true, force: true });
+});
+
 test("detect-skills names the skills of CLAUDE.md and finds a SKILL.md in a project or user folder (E16)", async () => {
   const here = dirname(fileURLToPath(import.meta.url));
   const { skills, detect } = await import("./detect-skills.mjs");
