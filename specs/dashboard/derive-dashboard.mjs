@@ -507,10 +507,13 @@ export function derive(journal, input, { date, previous } = {}) {
     } else {
       // The step texts that still send the instructor to the old next action are the agent's to rewrite.
       const before = data.next?.label;
-      if (before) for (const step of data.process?.steps ?? []) for (const field of ["why", "result", "next"]) {
-        if (typeof step[field] === "string" && step[field].includes(before)) missing.push({ where: "step", step: step.title, field, old: before, action: expected });
-      }
       const words = wordsOf(expected, journal, { unit: unitWord, units: unitsWord, n: nextUnit, id: expected.params.id ?? expected.params.name });
+      if (before) for (const step of data.process?.steps ?? []) for (const field of ["why", "result", "next"]) {
+        if (typeof step[field] !== "string" || !step[field].includes(before)) continue;
+        // The bare button word is this script's own text (set above), not the agent's: it follows the action (T7-01).
+        if (field === "next" && step.next === before && words?.label) set(step, "next", step.state === "current" ? words.label : undefined, `process step "${step.title}".next`, "button word of the next action");
+        else missing.push({ where: "step", step: step.title, field, old: before, action: expected });
+      }
       const title = nextTitle(expected, data, unitWord, { track: journal.track, mode: modeOf(journal), keys: stepKeys }) ?? words?.title ?? words?.label;
       // A why the agent has just written for the new step (it differs from the one in the journal) stays (SP56).
       const fresh = typeof data.next?.why === "string" && data.next.why.trim() && previous && data.next.why !== previous.next?.why;

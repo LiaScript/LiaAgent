@@ -2511,6 +2511,17 @@ test("a new next action whose old words still stand in a step text asks the agen
   assert.match(missingText(step), /process step "Templates"\.next still names the old next action "Suggest templates"/);
 });
 
+test("a step whose next is only the old button word follows the new next action; it asks the agent for nothing (T7-01)", () => {
+  const journal = readJournal(deriveJournal({}, { report: failReport }));
+  const draft = { ...deriveData(), next: { title: "T", why: "W", label: "Suggest templates", href: "agent:teaching/suggest-templates", command: ":suggest-templates" },
+    process: { steps: [{ title: "Check", state: "current", next: "Suggest templates" }, { title: "Publish", state: "planned", next: "Suggest templates" }] } };
+  const { data, missing } = derive(journal, draft);
+  assert.deepEqual(missing.filter(item => item.where === "step"), []);
+  assert.notEqual(data.next.label, "Suggest templates", "the fixture has a new next action");
+  assert.equal(data.process.steps[0].next, data.next.label, "the current step names the new button");
+  assert.equal(data.process.steps[1].next, undefined, "a step not in progress names no button");
+});
+
 test("while templates are next and the required agenda is missing, a card brings the agenda forward; it goes once the agenda exists", () => {
   const base = readJournal(deriveJournal({}, { report: failReport }));
   const journal = { ...base, agendaRequired: "yes", hasAgenda: false, filled: { ...base.filled, Didactics: true }, templates: { selection: "open", adopted: [], briefs: [] } };
