@@ -744,6 +744,16 @@ The animation pattern `{{|>}}` creates a play button. When clicked, the section 
 This section will be read aloud when the play button is clicked.
 ```
 
+**Right after a list** (bullets or numbers) the marker is not indented: an indented `{{|>}}` there shows no ▶.
+
+```lia
+* first point
+* second point
+
+{{|>}}
+This text comes right after the list.
+```
+
 **Note:** The `narrator` in the header defines the voice for speech output; without it LiaScript reads with a default English voice, whatever `language:` says. Embedded snippets (e.g. a chat message with `{{|>}}`) need their own header comment with `narrator:` and `language:`. The narrator can be overridden per section:
 
 ```lia

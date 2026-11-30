@@ -178,6 +178,19 @@ test("a confirmed fix during the check keeps the approval, says so and records i
   assert.match(read("tasks/validate-course-full.md"), /as step 4b does \(an approved unit too\)/);
 });
 
+test("coauthor-materials: the draft is compared with the outline before the save; the choice follows the rule for another section (E28, run 3)", () => {
+  const step = read("tasks/coauthor-materials.md").split("6. **Before writing the consolidated draft**")[1]?.split("\n7. ")[0] ?? "";
+  for (const phrase of ["**Compare it with the outline:**", "`data/chat-dialog.md` → Changing another section", "never leave it outdated without a word"]) assert.ok(step.includes(phrase), `step 6 lost: ${phrase}`);
+  assert.match(read("data/chat-dialog.md"), /\*\*Changing another section:\*\*/);
+});
+
+test("cheat sheet: after a list the read-aloud marker is not indented (rendered 30.11.2026, E28)", () => {
+  const section = read("data/liascript-cheat-sheet.md").split("## 14) Audio-Supported Sections")[1].split("\n## 15)")[0];
+  assert.match(section, /\*\*Right after a list\*\*[^\n]*not indented/);
+  // The example itself: a list, a blank line, then the marker at the start of the line.
+  assert.match(section, /```lia\n[^`]*^\* [^\n]+\n\n\{\{\|>\}\}\n/m);
+});
+
 test("build-session reads what its check step needs: every file the Inputs of validate-course name (R12-SP101)", () => {
   const inputs = validateTask().split("## Inputs")[1].split("\n## ")[0];
   const files = [...inputs.matchAll(/^- `((?:checklists|templates|data|tasks)\/[^`]+)`/gm)].map(match => match[1])

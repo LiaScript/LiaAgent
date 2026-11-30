@@ -1,6 +1,6 @@
 # E28 – Kleine und größere Änderungswünsche auf einmal: Die Lehrkraft wählt
 
-Branch: `experiment/e28-small-or-all` · Basis: `develop` @ b8fe7a8 · Stand: 30.11.2026 · **Umfangsfrage in allen Läufen richtig; Lauf 3 lässt die Gliederung veraltet, Übernahme offen**
+Branch: `experiment/e28-small-or-all` · Basis: `develop` @ b8fe7a8 · Stand: 30.11.2026 · **übernommen nach `develop` (Entscheidung des Auftraggebers); die Gliederungsregel ist nicht im Chat getestet**
 
 ## Anlass
 
@@ -111,3 +111,16 @@ belegt (vorher 19 von 20). Der Kartentext blieb in beiden Läufen; einen Widersp
   Läufen mit `--rechecked` (E25, E26, Test 8) wurde weder die Checkliste noch `session-types.md` geöffnet.
 - **Grenzen:** je ein Lauf, kein unabhängiger Richter, kein Vergleich mit dem alten Stand. Lauf 2 lief ohne die neuen Hinweise und ohne
   1A und 2A. Diese beiden wurden in keinem Lauf gezielt geprüft. Über Kosten sagt das nichts aus.
+
+## Nachbesserung und Übernahme (30.11.2026)
+
+Entscheidung des Auftraggebers: beides nachbessern und E28 ohne weiteren bezahlten Lauf übernehmen.
+- **Gliederung:** `coauthor-materials.md` Schritt 6 vergleicht Titel, Frage und Aufgabe vor dem Speichern mit `## Outline`. Passt eine Zeile
+  nicht mehr, gilt die vorhandene Regel „Changing another section“ (`data/chat-dialog.md`): neuen Wortlaut zeigen, eigene Wahl anbieten.
+  Lauf 3 hatte dieses Blatt gelesen; der Auftrag zum Vergleich fehlte.
+- **▶ nach einer Liste:** im Merkblatt ergänzt. Mit `check-material.mjs` geprüft: Nach Aufzählung und nummerierter Liste fehlt das ▶
+  eingerückt, ohne Einrückung ist es da. Nach einem Absatz gehen beide Formen. Das Beispiel aus dem Merkblatt ist ebenso geprüft. Nur
+  `{{|>}}` geprüft, keine anderen Markierungen; nicht angehört.
+- **Tests:** beide in `check-specs.mjs` (Text und Beispiel, kein Verhalten). **Nicht im Chat getestet:** ob der Agent die Gliederung jetzt
+  anspricht. Lauf 3 bleibt beim Kriterium „Journal fehlerfrei“ inhaltlich nicht erfüllt, er wurde nicht wiederholt.
+- **Weiter offen:** `--rechecked` ohne geöffnete Checkliste (siehe Befunde).

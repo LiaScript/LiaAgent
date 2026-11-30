@@ -1304,6 +1304,7 @@ Plan images where they help (as image spots for the Artist-Agent, see step 4 →
    - Positive feedback only when it is genuinely earned and specific
 5. **Important:** every `#`, `##` and `###` heading starts a new slide. Use headings only at the levels of `templates/session-material.yaml` → `heading_levels` (the unit's parts); any further sub-heading only inside an HTML block, a list or a blockquote — unless the instructor explicitly wants another slide.
 6. **Before writing the consolidated draft**, self-check it against the *Session Materials* items of `checklists/course-quality-checklist.md` (facts, self-check wording differs from practice, word list covers every word needed to answer, everything learners must read can be read aloud, controls named as the page shows them (`data/liascript-cheat-sheet.md` → Controls as learners see them), closing reward only after solving, quiz settings from `data/liascript-cheat-sheet.md` → Quizzes for young learners, every quiz option distinct and exactly the intended options correct, image markers and alt texts never name the answer). The result is a fixed line of the save summary ("Self-check against the checklist: …", translated). A question whose stem or options depend on a missing image is **not solvable** yet: say so before saving and name it in the status line. Material files are changed with one write per save — the file-edit tool, or one map for the line replacer (`data/chat-dialog.md` → Changing another section) — never with shell scripts or heredocs.
+   **Compare it with the outline:** when the draft changes a title, question or task, check it against the lines of `## Outline` for this unit. A line that no longer fits is a change of another section: show its new wording before the save and offer the choice of `data/chat-dialog.md` → Changing another section – never leave it outdated without a word.
    **A save is 3 writes:** (1) the material file, one write; (2) `journal.md` — Material ✅, decisions, image entries, rules under `### Coauthor` — in one map for the line replacer (a whole section only with `write_section`, one per section); (3) `write-dashboard.mjs`, which also writes the unit's status line, Notes cell and action line. Name the 3 steps in the save summary.
    At the end, a consolidated material version (or partial sections) is created, which can be incorporated into the currently open material document (see `data/file-structure-modes.md`). When it is saved into the material document (after the save confirmation) and Material is still ❌, set **Material ✅** — `write-dashboard.mjs` then writes the unit's status line ("material written · check open", or "material written · images missing" while image spots are open, translated). Material ✅ means the document exists, not that it is approved; no text of yours says "ready" or "finished" before a check.
    **After writing**, run `node specs/dashboard/check-material.mjs <material file>` once (on its own). If it cannot start (e.g. no browser on this computer), say so in one line of the completion message and what was checked instead (*read*, *tried in the chat*) — never announce a check that then does not run. If the script reports "no installed Playwright found" or "has no browser of its own", offer the install once per conversation as `data/chat-checks.md` → Offering the Rendered Check says.
@@ -8994,6 +8995,16 @@ The animation pattern `{{|>}}` creates a play button. When clicked, the section 
 ```lia
     {{|>}}
 This section will be read aloud when the play button is clicked.
+```
+
+**Right after a list** (bullets or numbers) the marker is not indented: an indented `{{|>}}` there shows no ▶.
+
+```lia
+* first point
+* second point
+
+{{|>}}
+This text comes right after the list.
 ```
 
 **Note:** The `narrator` in the header defines the voice for speech output; without it LiaScript reads with a default English voice, whatever `language:` says. Embedded snippets (e.g. a chat message with `{{|>}}`) need their own header comment with `narrator:` and `language:`. The narrator can be overridden per section:
