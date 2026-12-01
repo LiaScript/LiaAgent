@@ -150,9 +150,17 @@ flowchart TD
 
 If you already know what you want, `:scaffold` replaces `:init-course → :create-outline → :create-didactics → :create-agenda → :create-session` with a **single intake interview** followed by automatic generation of the whole structure. Co-authoring stays interactive afterward.
 
+### A page in minutes: `:quick-course`
+
+When you want one page now rather than a planned course, name the topic and the learners — or hand over a text, a PDF or slides of your own. `:quick-course` asks once for what is missing, proposes 1–3 learning objectives and the slide list, and after one confirmation writes the page, records it in `journal.md`, checks it by script and shows it in the preview. With one more click (`:publish-page`) it is online as a GitHub repository with a LiaScript link for your learners.
+
+The result is an ordinary mini course: the thorough check, quick fixes, trying it as a learner and growing it into a full course all work afterwards. What this way leaves out, it says: no pictures, no facts looked up, and the thorough check comes after publishing, not before.
+
 ### Publishing gate
 
 Publishing (`:create-project`, `:update-project`) is **blocked until** `:validate-course` records `Mode: course` + `Result: PASS` in `## Validation`. This keeps half-finished courses from being shipped.
+
+One exception, the **quick rule**: a quick course may be published with `:publish-page` before its first check — one page, a source without errors, and your approval. A script decides it (`specs/dashboard/publish-page.mjs --gate`), and the page is labelled "published, not checked thoroughly yet". From the first check report on, the gate above applies again.
 
 ---
 
@@ -171,6 +179,9 @@ claude             # or another agent that reads AGENTS.md; clicks in the chat a
 Then type `start` as the first message. The agent creates the empty `journal.md`, opens the
 preview in your browser and greets you in its chat — from there you work in the browser
 (`specs/tasks/start.md`). `liamcp update` later fetches LiaAgent and the skills again.
+
+In a hurry? Type the topic and who it is for instead of clicking "Start course" — the agent proposes
+one page and writes it after your confirmation (`:quick-course`).
 
 The steps below are for working on LiaAgent itself.
 
@@ -306,7 +317,9 @@ found in the tandem tests against regressions (and scenario data leaking into th
 
 What happens in the browser ends up as a prompt for your agent. The agent therefore only runs
 commands from its own command list, confirms every change in the chat, and asks in the
-terminal before anything touches git or publishing.
+terminal before anything touches git or publishing. The one exception is `:publish-page`: it
+publishes a single page after its own form in the chat, and uploads only the page, its media and
+a `.gitignore` that keeps your planning and the chat on your computer.
 
 ---
 
@@ -342,6 +355,7 @@ Details: [`specs/data/skills.md`](specs/data/skills.md).
 |---------|---------|
 | `:init-course` | Initialize project; choose course type; create Course Context |
 | `:scaffold {course-type?}` | Fast-track: one interview → full structure |
+| `:quick-course {topic?}` | One page in one pass from a topic or your own material: one question round, one confirmation, then written, shown and ready to publish |
 | `:analyze-existing` | Scan an existing course and fill gaps (`improve-existing`) |
 | `:create-outline` | Title, audience, 3–5 learning objectives |
 | `:create-didactics` | Teaching concept, instructor persona, difficulty |
@@ -391,6 +405,7 @@ preview, hands it back as *ready to test* and, if you decide so, publishes it as
 | `:manage-git` | Stage, commit, push, diff, resolve conflicts |
 | `:create-project` | Multi-file: generate `project.yaml` + GitHub Pages workflow. Single-file: push to GitHub, hand back the LiaScript viewer link (no project.yaml/Pages) |
 | `:update-project` | Multi-file: update publishing config & redeploy. Single-file: push the update (viewer link stays the same) |
+| `:publish-page` | Single-file: publish the page through the git tools of the preview server (no installed git) and hand back the LiaScript link; confirmed in the chat; for a quick course also before its thorough check |
 | `:develop-template {id}` | Build and test an own template from its brief in `lia-templates/{id}/` (README with macros and examples, JS/CSS, model tests) until you confirm its acceptance points; needs the skill `liascript-templates` |
 | `:publish-template {id}` | Optional, after the adoption: publish the template as its own GitHub repository (topic `liascript-template`, version tag) and switch the course imports to that tag; confirmed in the terminal |
 

@@ -42,7 +42,7 @@ Run this task automatically after any task that changes project state:
 - `:coauthor-materials` after approval, `:quick-fix`
 - `:validate-course`, `:review-as-persona`
 - `:save-notes` or `:save-decision`
-- `:create-project` or `:update-project`
+- `:create-project` or `:update-project`; `:quick-course` and `:publish-page` write the overview with their own scripts (`quick-course.mjs`, `publish-page.mjs`) and do not run this task
 - Development-Agent: `:develop-template` (its `__State:__` changes) and `:publish-template`
 - Artist-Agent: `:create-visuals`, `:create-logo`, `:create-image`, `:generate-image`, `:apply-theme`, `:review-images`
 - `:try-as-learner` when it saved changes (they go through `:quick-fix`, which triggers this task)
@@ -212,5 +212,5 @@ Run this task automatically after any task that changes project state:
   `<section>` block is no slide — link its enclosing `##` heading and name the subsection in the text.
   `validate-journal.mjs` checks every `#` link.
 - Publishing remains gated by `## Validation` → `### Latest Validation Summary`:
-  `Mode: course` and `Result: PASS`.
+  `Mode: course` and `Result: PASS` — and by the quick rule of `tasks/validate-course.md` for a quick course.
 - Keep `## Dashboard` near the top of `journal.md`, directly after the course title.

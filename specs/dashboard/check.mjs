@@ -4821,3 +4821,263 @@ test("now.mjs → currentDate: a fixed time from .cache/now.txt or LIAAGENT_NOW,
   writeFileSync(join(dir, ".cache", "now.txt"), "not a time");
   assert.ok(Math.abs(currentDate(dir) - Date.now()) < 5000, "unreadable: the clock");
 });
+
+// ---- The quick course: one script call writes the mini course's journal state, a second records the publication ----
+
+const quickHere = dirname(fileURLToPath(import.meta.url));
+const quickDraft = {
+  language: "en", title: "Reading a timetable", learners: "Adult learners, about 12", minutes: 20,
+  objectives: ["Learners can find the departure time of a line at a stop.", "Learners can tell how long a trip between two stops takes."],
+  slides: ["What a timetable shows – rows, columns and stops.", "Finding a departure – quiz on objective 1.", "How long it takes – quiz on objective 2."],
+  summary: "Learners find a departure time and tell how long a trip takes.",
+  person: "you", tone: "informal", author: "A. Teacher", contact: "a.teacher@example.org"
+};
+const quickDraftDe = {
+  language: "de", title: "Der Wasserkreislauf", learners: "Klasse 6, 24 Lernende", minutes: 15,
+  objectives: ["Die Lernenden können die Orte nennen, an denen Wasser vorkommt.", "Die Lernenden können die Schritte des Wasserkreislaufs ordnen."],
+  slides: ["Wo ist das Wasser? – Meer, Flüsse, Wolken, Boden (Ziel 1)", "Quiz: Was passiert zuerst? (Ziel 2)", "Geschafft!"],
+  summary: "Die Lernenden nennen die Orte des Wassers und ordnen die Schritte des Kreislaufs.",
+  person: "du", tone: "informal", author: "A. Beispiel", unit: { one: "Lernseite", many: "Lernseiten" }
+};
+const quickReadme = title => `<!--\nauthor: A. Teacher\nemail: a.teacher@example.org\nversion: 1.0.0\nlanguage: en\nnarrator: UK English Female\n-->\n\n# ${title}\n\nWhat this page is about.\n\n## First slide\n\nRows, columns and stops.\n\n## A question\n\nWhen does line 4 leave?\n\n[[10:15]]\n`;
+// A project folder with the given journal (default: the empty template), a fixed day and the given files.
+function quickProject({ journal, files = {}, draft } = {}) {
+  const dir = mkdtempSync(join(tmpdir(), "quick-course-"));
+  writeFileSync(join(dir, "journal.md"), journal ?? readFileSync(join(quickHere, "../templates/journal.md"), "utf8"));
+  mkdirSync(join(dir, ".cache"));
+  writeFileSync(join(dir, ".cache", "now.txt"), "2026-11-24T10:00:00Z\n");
+  for (const [name, content] of Object.entries(files)) { mkdirSync(dirname(join(dir, name)), { recursive: true }); writeFileSync(join(dir, name), content); }
+  if (draft) writeFileSync(join(dir, ".cache", "quick-course.json"), JSON.stringify(draft));
+  const run = (script, ...args) => spawnSync(process.execPath, [join(quickHere, script), ...args], { cwd: dir, encoding: "utf8" });
+  return {
+    dir, run,
+    write: () => run("quick-course.mjs", ".cache/quick-course.json"),
+    read: () => readFileSync(join(dir, "journal.md"), "utf8"),
+    data: () => JSON.parse(readFileSync(join(dir, "journal.md"), "utf8").match(/```json @Dashboard\.View\n([\s\S]*?)\n```/)[1]),
+    done: () => rmSync(dir, { recursive: true, force: true })
+  };
+}
+
+test("quick-course: the empty journal and a draft become a mini course whose next step is the unit check", () => {
+  const project = quickProject({ files: { "README.md": quickReadme("Reading a timetable") }, draft: quickDraft });
+  const written = project.write();
+  assert.equal(written.status, 0, written.stdout + written.stderr);
+  const text = project.read();
+  // The frame the later commands read: track, access, file mode, length, author and contact.
+  for (const line of ["  1. Track: mini", "  6. Delivery: link", "  1. Mode: single-file", "  5. Units: 1 × 20 min", "  1. Type: single-lesson", "  5. Author: A. Teacher", "  6. Contact: a.teacher@example.org"]) assert.ok(text.includes(`\n${line}\n`), `frame lacks: ${line}`);
+  assert.match(text, /<!-- data-key="learning-goals" -->\n\* __Learning Objectives:__\n  1\. Learners can find the departure time of a line at a stop\.\n  2\. Learners can tell how long a trip between two stops takes\.\n/);
+  assert.match(text, /<!-- data-key="session-overview" -->\n\* __Slides:__\n  1\. What a timetable shows – rows, columns and stops\.\n/);
+  assert.match(text, /^### 1\. Reading a timetable$/m);
+  assert.match(text, /^1\. Reading a timetable – material written · check open$/m);
+  assert.match(text, /^- \*\*11\/24\/2026:\*\* written in one pass/m);
+  // A blank line stands between the unit's last line and the section rule: without it Markdown reads a heading.
+  assert.match(text, /thorough check is still open\n\n---\n\n## Agents/);
+  assert.doesNotMatch(text, /_No units yet/);
+  const data = project.data();
+  assert.equal(data.title, "Reading a timetable");
+  assert.equal(data.next.command, ":validate-course 1");
+  assert.equal(data.process.steps.length, 4);
+  assert.deepEqual(data.process.later.map(item => item.command).sort(), [":activate-section agenda", ":activate-section didactics", ":activate-section learner-personas", ":activate-section visual-identity"]);
+  assert.equal(data.units.length, 1);
+  assert.equal(data.units[0].summary, "Learners find a departure time and tell how long a trip takes.");
+  assert.deepEqual(data.units[0].process.steps.map(step => step.state), ["done", "optional", "current"], "material written, no images planned, the check in progress");
+  // The empty project's words and its other ways to start are gone.
+  assert.doesNotMatch(JSON.stringify(data), /still empty|agent:teaching\/scaffold|agent:teaching\/analyze-existing|agent:teaching\/init-course"/);
+  assert.equal(project.run("validate-journal.mjs", "journal.md").status, 0, project.run("validate-journal.mjs", "journal.md").stderr);
+  const check = project.run("derive-dashboard.mjs", "--check", "journal.md");
+  assert.equal(check.status, 0, check.stdout);
+  project.done();
+});
+
+test("quick-course: a German draft gives the same journal from the English and from the already German empty journal", () => {
+  const fresh = quickProject({ files: { "README.md": quickReadme("Der Wasserkreislauf") }, draft: quickDraftDe });
+  const localized = quickProject({ files: { "README.md": quickReadme("Der Wasserkreislauf") }, draft: quickDraftDe });
+  assert.equal(localized.run("localize-journal.mjs", "--lang", "de").status, 0);
+  for (const project of [fresh, localized]) {
+    const written = project.write();
+    assert.equal(written.status, 0, written.stdout + written.stderr);
+  }
+  const text = fresh.read();
+  assert.equal(localized.read(), text);
+  assert.match(text, /^language: de$/m);
+  assert.match(text, /^## Sessions – Lernseiten$/m);
+  assert.match(text, /^\* __Lernziele:__$/m);
+  assert.match(text, /^\* __Folien:__$/m);
+  assert.match(text, /^  1\. sessions-called: Lernseite$/m);
+  assert.match(text, /^1\. Der Wasserkreislauf – Material geschrieben · Prüfung offen$/m);
+  assert.match(text, /Die Prüfungen der einzelnen Lernseiten stehen unter „Lernseiten“/);
+  assert.match(text, /^- \*\*24\.11\.2026:\*\* in einem Zug geschrieben/m);
+  assert.deepEqual(fresh.data().unitLabel, { one: "Lernseite", many: "Lernseiten" });
+  assert.equal(fresh.data().next.command, ":validate-course 1");
+  assert.equal(fresh.run("validate-journal.mjs", "journal.md").status, 0, fresh.run("validate-journal.mjs", "journal.md").stderr);
+  assert.equal(fresh.run("derive-dashboard.mjs", "--check", "journal.md").status, 0);
+  fresh.done(); localized.done();
+});
+
+test("quick-course: refuses a journal that is not empty, a missing README.md and a draft without 1–3 objectives – nothing is written", () => {
+  const filled = readFileSync(join(quickHere, "fixtures/journal-mini-approved.md"), "utf8");
+  const cases = [
+    ["a filled journal", { journal: filled, files: { "README.md": quickReadme("x") }, draft: quickDraft }, /not the empty journal/],
+    ["no README.md", { draft: quickDraft }, /README\.md/],
+    ["four objectives", { files: { "README.md": quickReadme("x") }, draft: { ...quickDraft, objectives: ["a", "b", "c", "d"] } }, /1–3 objectives/],
+    ["no objective", { files: { "README.md": quickReadme("x") }, draft: { ...quickDraft, objectives: [] } }, /1–3 objectives/],
+    ["no title", { files: { "README.md": quickReadme("x") }, draft: { ...quickDraft, title: " " } }, /title/]
+  ];
+  for (const [name, setup, reason] of cases) {
+    const project = quickProject(setup);
+    const before = project.read();
+    const written = project.write();
+    assert.equal(written.status, 2, `${name}: ${written.stdout}${written.stderr}`);
+    assert.match(written.stderr, reason, name);
+    assert.equal(project.read(), before, `${name}: the journal changed`);
+    project.done();
+  }
+});
+
+test("quick-course --approved: records the approval once and the overview shows it; nothing to approve without unit 1", () => {
+  const project = quickProject({ files: { "README.md": quickReadme("Reading a timetable") }, draft: quickDraft });
+  assert.equal(project.run("quick-course.mjs", "--approved").status, 2, "no unit yet");
+  assert.equal(project.write().status, 0);
+  assert.equal(project.data().units[0].approved, undefined);
+  const approved = project.run("quick-course.mjs", "--approved");
+  assert.equal(approved.status, 0, approved.stdout + approved.stderr);
+  assert.equal(project.run("quick-course.mjs", "--approved").status, 0);
+  assert.equal(project.read().match(/^- \*\*11\/24\/2026:\*\* material approved$/gm)?.length, 1);
+  assert.equal(project.data().units[0].approved, true);
+  assert.equal(project.data().next.command, ":validate-course 1", "the thorough check stays the next step");
+  assert.equal(project.run("validate-journal.mjs", "journal.md").status, 0);
+  project.done();
+});
+
+test("publish-page --gate: open by the quick rule for a quick course without a check report, closed for any other unchecked course", () => {
+  const project = quickProject({ files: { "README.md": quickReadme("Reading a timetable") }, draft: quickDraft });
+  assert.equal(project.write().status, 0);
+  const open = project.run("publish-page.mjs", "--gate");
+  assert.equal(open.status, 0, open.stdout + open.stderr);
+  assert.match(open.stdout, /quick rule/);
+  // The same journal state written the guided way (no quick-course mark): the normal gate applies and is closed.
+  writeFileSync(join(project.dir, "journal.md"), project.read().replace(/written by :quick-course/, "written by :create-mini-course"));
+  const guided = project.run("publish-page.mjs", "--gate");
+  assert.equal(guided.status, 1, guided.stdout);
+  assert.match(guided.stdout, /course check/);
+  project.done();
+  // A material the source check finds an error in closes the quick rule.
+  const broken = quickProject({ files: { "README.md": quickReadme("Reading a timetable").replace("[[10:15]]", "![a photo](my photo (1).jpg)") }, draft: quickDraft });
+  assert.equal(broken.write().status, 0);
+  const closed = broken.run("publish-page.mjs", "--gate");
+  assert.equal(closed.status, 1, closed.stdout);
+  assert.match(closed.stdout, /README\.md/);
+  broken.done();
+});
+
+test("publish-page --gate: a quick course with a check report follows the normal gate – open only with a passed course check", () => {
+  const passed = readFileSync(join(quickHere, "fixtures/journal-mini-approved.md"), "utf8");
+  const project = quickProject({ journal: passed, files: { "README.md": quickReadme("Der Wasserkreislauf") } });
+  const open = project.run("publish-page.mjs", "--gate");
+  assert.equal(open.status, 0, open.stdout + open.stderr);
+  assert.match(open.stdout, /course check passed/);
+  // The same course marked as a quick course, its check failed: the report exists, so the quick rule no longer opens.
+  writeFileSync(join(project.dir, "journal.md"), passed.replace("written by :create-mini-course", "written by :quick-course").replace("- Result: PASS\n- Issues found: 0", "- Result: FAIL\n- Issues found: 1"));
+  const failed = project.run("publish-page.mjs", "--gate");
+  assert.equal(failed.status, 1, failed.stdout);
+  project.done();
+});
+
+test("publish-page --gitignore: the allow-list keeps planning, assistant and chat out of a commit; another .gitignore is never overwritten", () => {
+  const project = quickProject({ files: { "README.md": "# Page\n", "assets/photo.jpg": "x", "specs/tasks/a.md": "x", ".chats/2026.json": "{}", "CLAUDE.md": "x", ".mcp.json": "{}", ".claude/settings.json": "{}" } });
+  const written = project.run("publish-page.mjs", "--gitignore");
+  assert.equal(written.status, 0, written.stdout + written.stderr);
+  // Git itself decides what a commit of everything would hold.
+  const git = (...args) => spawnSync("git", args, { cwd: project.dir, encoding: "utf8" });
+  assert.equal(git("init", "-q").status, 0);
+  assert.equal(git("add", "-A").status, 0);
+  assert.deepEqual(git("ls-files").stdout.trim().split("\n").sort(), [".gitignore", "README.md", "assets/photo.jpg"]);
+  // A repository that is already there may track more than the list lets in: the list cannot take that back.
+  const repository = project.run("publish-page.mjs", "--gitignore");
+  assert.equal(repository.status, 2, repository.stdout);
+  assert.match(repository.stderr, /already a git repository/);
+  project.done();
+  const own = quickProject({ files: { "README.md": "# Page\n" } });
+  assert.equal(own.run("publish-page.mjs", "--gitignore").status, 0);
+  assert.equal(own.run("publish-page.mjs", "--gitignore").status, 0, "the same list again is fine");
+  writeFileSync(join(own.dir, ".gitignore"), "node_modules/\n");
+  const other = own.run("publish-page.mjs", "--gitignore");
+  assert.equal(other.status, 2, other.stdout);
+  assert.equal(readFileSync(join(own.dir, ".gitignore"), "utf8"), "node_modules/\n");
+  own.done();
+});
+
+test("publish-page --published: records repository, link, state and the approval in one write; the unit check stays next", () => {
+  const project = quickProject({ files: { "README.md": quickReadme("Reading a timetable") }, draft: quickDraft });
+  assert.equal(project.write().status, 0);
+  const link = "https://liascript.github.io/course/?https://raw.githubusercontent.com/a-teacher/reading-a-timetable/main/README.md";
+  const published = project.run("publish-page.mjs", "--published", link, "--repo", "a-teacher/reading-a-timetable", "--commit", "abc1234", "--approved");
+  assert.equal(published.status, 0, published.stdout + published.stderr);
+  // The script reports the journal as written: no warning about a state that only the unwritten file had.
+  assert.doesNotMatch(published.stdout, /Warnings/, published.stdout);
+  const text = project.read();
+  assert.match(text, /material approved\n\n---\n\n## Agents/);
+  for (const line of ["* __Repository:__ https://github.com/a-teacher/reading-a-timetable", "* __Branch:__ main", `* __Viewer URL:__ ${link}`, "* __State:__ published on 2026-11-24 (commit abc1234)"]) assert.ok(text.includes(`\n${line}\n`), `Publishing lacks: ${line}`);
+  assert.match(text, /^- \*\*11\/24\/2026:\*\* material approved$/m);
+  const data = project.data();
+  assert.equal(data.process.steps.at(-1).state, "done", "the publish step");
+  assert.equal(data.next.command, ":validate-course 1");
+  assert.equal(data.units[0].approved, true);
+  assert.equal(project.run("validate-journal.mjs", "journal.md").status, 0);
+  assert.equal(project.run("derive-dashboard.mjs", "--check", "journal.md").status, 0);
+  // The repository publish-page created itself (the journal says published) does not stop the next update.
+  mkdirSync(join(project.dir, ".git"));
+  assert.equal(project.run("publish-page.mjs", "--gitignore").status, 0);
+  // Without a link, a repository or a commit nothing is recorded.
+  const before = project.read();
+  assert.equal(project.run("publish-page.mjs", "--published", link, "--repo", "a-teacher/reading-a-timetable").status, 2);
+  assert.equal(project.read(), before);
+  project.done();
+  // A quick course is published only with the instructor's approval; a contact address given with the publish
+  // form is kept in the frame in the same write.
+  const { contact, ...withoutContact } = quickDraft;
+  const unapproved = quickProject({ files: { "README.md": quickReadme("Reading a timetable") }, draft: withoutContact });
+  assert.equal(unapproved.write().status, 0);
+  const refused = unapproved.run("publish-page.mjs", "--published", link, "--repo", "a-teacher/reading-a-timetable", "--commit", "abc1234");
+  assert.equal(refused.status, 2, refused.stdout);
+  assert.match(refused.stderr, /not approved/);
+  assert.equal(unapproved.run("publish-page.mjs", "--published", link, "--repo", "a-teacher/reading-a-timetable", "--commit", "abc1234", "--approved", "--contact", "a.teacher@example.org").status, 0);
+  assert.match(unapproved.read(), /^  6\. Contact: a\.teacher@example\.org$/m);
+  unapproved.done();
+});
+
+test("the empty overview offers the quick course as a card; the card goes once a course frame is saved", () => {
+  const quickCard = card => card.href === "agent:teaching/quick-course";
+  const template = readFileSync(join(quickHere, "../templates/journal.md"), "utf8");
+  assert.equal(dashboardOf(template).explore.filter(quickCard).length, 1, "templates/journal.md");
+  assert.equal(JSON.parse(readFileSync(join(quickHere, "../templates/i18n/de.json"), "utf8")).dashboard.explore.filter(quickCard).length, 1, "de.json");
+  // Deriving the empty journal keeps the card; with a frame (here the guided mini course) it is no way to start any more.
+  inMiniProject(template, {}, ({ derive, read }) => { derive(); assert.equal(dashboardOf(read()).explore.filter(quickCard).length, 1); });
+  inMiniProject(miniInitJournal(), {}, ({ derive, read }) => {
+    assert.equal(derive().status, 0);
+    assert.equal(dashboardOf(read()).explore.filter(quickCard).length, 0);
+  });
+});
+
+test("quick-course: a course language without a language pack keeps the journal's own texts English and still writes", () => {
+  const project = quickProject({ files: { "README.md": quickReadme("Lire un horaire") }, draft: { ...quickDraft, language: "fr", title: "Lire un horaire", person: "vous" } });
+  const written = project.write();
+  assert.equal(written.status, 0, written.stdout + written.stderr);
+  const text = project.read();
+  assert.match(text, /^language: en$/m, "the journal's fixed texts are English until the language switch");
+  assert.match(text, /^  1\. Language: fr$/m, "the course language stands in the frame");
+  assert.match(text, /^## Sessions$/m);
+  assert.equal(project.data().next.command, ":validate-course 1");
+  assert.equal(project.run("validate-journal.mjs", "journal.md").status, 0, project.run("validate-journal.mjs", "journal.md").stderr);
+  project.done();
+});
+
+test("publish-page --gate: a course in several files is never this task's, also with a passed course check", () => {
+  const passed = readFileSync(join(quickHere, "fixtures/journal-mini-approved.md"), "utf8");
+  assert.ok(passed.includes("  1. Mode: single-file"));
+  const project = quickProject({ journal: passed.replace("  1. Mode: single-file", "  1. Mode: multi-file"), files: { "README.md": quickReadme("Der Wasserkreislauf") } });
+  const gate = project.run("publish-page.mjs", "--gate");
+  assert.equal(gate.status, 1, gate.stdout);
+  assert.match(gate.stdout, /single-file/);
+  project.done();
+});
