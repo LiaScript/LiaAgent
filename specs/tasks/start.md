@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The first command in a fresh project folder. After `liamcp init` (which puts the teaching agent, the
+The first command in a fresh project folder. After `liamcp init` (which puts LiaAgent, the
 LiaScript skills, `.mcp.json` and the agent settings into the folder) the instructor starts an AI agent in
 that folder and types `start`. This task creates the empty journal if there is none, opens the preview in
 the instructor's own browser and greets them in its chat — from then on the instructor works in the browser.

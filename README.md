@@ -2,7 +2,7 @@
 
 > A BMad-Method-powered, multi-agent AI assistant for structured course development with [LiaScript](https://liascript.github.io)
 
-**LiaAgent** helps educators design, structure, and author complete courses through guided, iterative workflows — from initial concept to published, interactive materials. It coordinates four specialized agents (teaching, visual design, learner review, and publishing) around a single project file, `journal.md`, that holds the entire course state.
+**LiaAgent** helps educators design, structure, and author complete courses through guided, iterative workflows — from initial concept to published, interactive materials. It brings together four specialized agents (teaching, visual design, learner review, and publishing) around a single project file, `journal.md`, that holds the entire course state.
 
 It is **editor-agnostic**: the same specs build into configurations for Claude Code, GitHub Copilot, OpenAI Codex, Cursor, Windsurf, and any web chat.
 
@@ -163,16 +163,16 @@ Publishing (`:create-project`, `:update-project`) is **blocked until** `:validat
 ```bash
 npm install -g @liascript/mcp
 mkdir my-course && cd my-course
-liamcp init        # teaching agent, LiaScript skills, .mcp.json and agent settings
+liamcp init        # LiaAgent, LiaScript skills, .mcp.json and agent settings
 claude             # or another agent that reads AGENTS.md; clicks in the chat arrive at once with
                    # claude --dangerously-load-development-channels server:liascript
 ```
 
 Then type `start` as the first message. The agent creates the empty `journal.md`, opens the
 preview in your browser and greets you in its chat — from there you work in the browser
-(`specs/tasks/start.md`). `liamcp update` later fetches the agent and the skills again.
+(`specs/tasks/start.md`). `liamcp update` later fetches LiaAgent and the skills again.
 
-The steps below are for working on the teaching agent itself.
+The steps below are for working on LiaAgent itself.
 
 ### 1. Get the project
 

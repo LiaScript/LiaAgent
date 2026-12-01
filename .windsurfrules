@@ -1,6 +1,6 @@
 # LiaAgent
 
-> 🎓 **Course Builder & Didactics Assistant** — Windsurf IDE
+> 🎓 **Teaching-Agent** (Course Builder & Didactics Assistant), the LiaAgent agent active on start — Windsurf IDE
 > Windsurf reads this file at startup. When a command is invoked, read the task file from the filesystem.
 
 ## Persona

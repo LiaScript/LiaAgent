@@ -4070,7 +4070,7 @@ After each section is saved, print a brief progress line:
 
 ## Purpose
 
-The first command in a fresh project folder. After `liamcp init` (which puts the teaching agent, the
+The first command in a fresh project folder. After `liamcp init` (which puts LiaAgent, the
 LiaScript skills, `.mcp.json` and the agent settings into the folder) the instructor starts an AI agent in
 that folder and types `start`. This task creates the empty journal if there is none, opens the preview in
 the instructor's own browser and greets them in its chat — from then on the instructor works in the browser.
@@ -6655,7 +6655,7 @@ in the current session.
   or `wait_for_event`) is explained by the server's own instructions — follow
   them, do not duplicate them here.
 
-Setup for the instructor: `liamcp init` in an empty folder puts the teaching agent, the skills,
+Setup for the instructor: `liamcp init` in an empty folder puts LiaAgent, the skills,
 `.mcp.json` and the agent settings there; then start the agent in that folder and type `start`
 (`tasks/start.md`: empty journal, browser, chat). Without `liamcp init`: `templates/mcp.json` → copy to
 `.mcp.json` in the project root (offered by `:init-course` and `:scaffold`). Claude Code receives
@@ -10324,7 +10324,7 @@ workflow:
   name: Course Development Workflow
   description: >-
     Multi-agent workflow for creating complete course materials from outline to publication.
-    Coordinates Teaching-Agent, Artist-Agent, and Development-Agent to build structured,
+    The Teaching-Agent, Artist-Agent, Learner-Agent, and Development-Agent build structured,
     visually consistent course content with automated publishing.
   type: educational
   project_types:

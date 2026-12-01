@@ -17,7 +17,7 @@ Exit code 0: thumbnail saved · 2: invalid call, file not found, network or down
 
 const API = "https://commons.wikimedia.org/w/api.php";
 const HOSTS = new Set(["commons.wikimedia.org", "upload.wikimedia.org"]);
-const AGENT = "TeachingAgent-fetch-thumb/1.0 (LiaScript course tooling; https://liascript.github.io)";
+const AGENT = "LiaAgent-fetch-thumb/1.0 (LiaScript course tooling; https://liascript.github.io)";
 const TIMEOUT = 20000;
 const MAX_BYTES = 5 * 1024 * 1024;
 

@@ -191,6 +191,19 @@ test("cheat sheet: after a list the read-aloud marker is not indented (rendered 
   assert.match(section, /```lia\n[^`]*^\* [^\n]+\n\n\{\{\|>\}\}\n/m);
 });
 
+test("LiaAgent is the project with its four agents, the Teaching-Agent one of them: neither name stands for the other", () => {
+  const root = join(specs, "..");
+  const name = read("agents/teaching-agent.yaml").match(/^  name: (.+)$/m)[1];
+  for (const file of ["CLAUDE.md", "AGENTS.md", ".windsurfrules", ".cursor/rules/agent.md"]) {
+    const head = readFileSync(join(root, file), "utf8").split("## Persona")[0];
+    assert.match(head, /^# LiaAgent$/m, file);
+    assert.ok(head.includes(`**${name}**`), `${file}: the persona below the project title has no name – run python specs/build.py`);
+  }
+  // What `liamcp init` installs and what is developed here is the project, not one agent.
+  for (const [file, text] of [["tasks/start.md", read("tasks/start.md")], ["data/agent-links.md", read("data/agent-links.md")], ["README.md", readFileSync(join(root, "README.md"), "utf8")]])
+    assert.doesNotMatch(text, /\bteaching agent\b/, `${file}: write LiaAgent for the project, Teaching-Agent for the agent`);
+});
+
 test("build-session reads what its check step needs: every file the Inputs of validate-course name (R12-SP101)", () => {
   const inputs = validateTask().split("## Inputs")[1].split("\n## ")[0];
   const files = [...inputs.matchAll(/^- `((?:checklists|templates|data|tasks)\/[^`]+)`/gm)].map(match => match[1])

@@ -25,7 +25,7 @@ in the current session.
   or `wait_for_event`) is explained by the server's own instructions — follow
   them, do not duplicate them here.
 
-Setup for the instructor: `liamcp init` in an empty folder puts the teaching agent, the skills,
+Setup for the instructor: `liamcp init` in an empty folder puts LiaAgent, the skills,
 `.mcp.json` and the agent settings there; then start the agent in that folder and type `start`
 (`tasks/start.md`: empty journal, browser, chat). Without `liamcp init`: `templates/mcp.json` → copy to
 `.mcp.json` in the project root (offered by `:init-course` and `:scaffold`). Claude Code receives

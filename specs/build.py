@@ -200,6 +200,7 @@ def _rules_section(title: str, block: dict | None) -> list[str]:
 
 
 def _nav_content(target_key: str, target: dict, agent: dict) -> str:
+    agent_info = agent["agent"]  # LiaAgent is the project; the persona below is one of its agents
     persona = agent.get("persona", {})
     commands = agent.get("commands", {})
     coord = agent.get("agent_coordination", {})
@@ -207,7 +208,7 @@ def _nav_content(target_key: str, target: dict, agent: dict) -> str:
     lines = [
         "# LiaAgent",
         "",
-        f"> 🎓 **Course Builder & Didactics Assistant** — {target['label']}",
+        f"> {agent_info['icon']} **{agent_info['name']}** ({agent_info['title']}), the LiaAgent agent active on start — {target['label']}",
         f"> {target.get('tool_note', '')}",
         "",
         "## Persona",

@@ -14,10 +14,10 @@ Grundlage: vollständige Durchsicht aller Tasks, Regelblätter, Templates und Ag
 | Wohin | Was | Beispiel |
 |---|---|---|
 | **DevServer** (allgemein, nützt jedem LiaScript-Projekt mit Agent) | Mechanik rund um Vorschau, Chat, Schreiben, Zeit | Reloads bündeln, Schreibzugriffe zählen, Fortschrittsanzeige, Navigation |
-| **Projektskripte** im Teaching-Agent (`specs/dashboard/` …) | Alles Teaching-Agent-Spezifische | Übersicht ableiten, Statuswörter, Template-Buchhaltung |
+| **Projektskripte** in LiaAgent (`specs/dashboard/` …) | Alles LiaAgent-Spezifische | Übersicht ableiten, Statuswörter, Template-Buchhaltung |
 | **Brücke**: Projektwerkzeuge | Der DevServer liest ein Manifest im Projekt (z. B. `specs/tools.json`) und bietet jedes dort genannte Skript als MCP-Werkzeug an | `check_material`, `derive_dashboard` |
 
-Mit der Brücke bleibt der DevServer allgemein, und die Teaching-Agent-Logik bleibt im Projekt. Trotzdem braucht kein Agent mehr eine Shell.
+Mit der Brücke bleibt der DevServer allgemein, und die LiaAgent-Logik bleibt im Projekt. Trotzdem braucht kein Agent mehr eine Shell.
 
 **Bleibt Text:** didaktische Urteile (passt die Aufgabe, ist der Distraktor gut, blockiert ein Persona-Einwand), Gesprächsführung, Formulierungen gegenüber der Lehrkraft und die Zustimmungsregeln (ein Programm kann Zustimmung nicht prüfen, höchstens das Formular dafür stellen).
 

@@ -3,7 +3,7 @@ workflow:
   name: Course Development Workflow
   description: >-
     Multi-agent workflow for creating complete course materials from outline to publication.
-    Coordinates Teaching-Agent, Artist-Agent, and Development-Agent to build structured,
+    The Teaching-Agent, Artist-Agent, Learner-Agent, and Development-Agent build structured,
     visually consistent course content with automated publishing.
   type: educational
   project_types:

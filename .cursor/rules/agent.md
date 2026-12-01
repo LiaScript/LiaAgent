@@ -1,6 +1,6 @@
 # LiaAgent
 
-> 🎓 **Course Builder & Didactics Assistant** — Cursor IDE
+> 🎓 **Teaching-Agent** (Course Builder & Didactics Assistant), the LiaAgent agent active on start — Cursor IDE
 > Use `@file:specs/tasks/<name>.md` to add a task file to context when a command is invoked.
 
 ## Persona
