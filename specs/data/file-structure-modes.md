@@ -71,7 +71,7 @@ Publishing looks fundamentally different in each mode — this is not just a pat
 https://liascript.github.io/course/?https://raw.githubusercontent.com/{owner}/{repo}/{branch}/README.md
 ```
 
-(This URL pattern is a stable LiaScript convention — recommend the instructor spot-check it against https://liascript.github.io if anything about it looks off.) Never set up GitHub Pages for single-file mode, even as a convenience — a raw-content link is the whole point of this mode being lightweight.
+(This URL pattern is a stable LiaScript convention — recommend the instructor spot-check it against https://liascript.github.io if anything about it looks off.) Never set up GitHub Pages for single-file mode, even as a convenience — a raw-content link is the whole point of this mode being lightweight. With the git tools of the preview server, `:publish-page` (`tasks/publish-page.md`) does the same without installed git and returns this link; it uploads only the page, its `assets/` and its allow-list.
 
 **multi-file:** `:create-project` / `:update-project` apply as specced elsewhere — `project.yaml` aggregates every session's `README.md` as its own card, exported via the LiaScript `project` format and deployed to GitHub Pages (see `tasks/create-project.md`, `tasks/update-project.md`, and `data/liascript-workflows.md` Section 4).
 

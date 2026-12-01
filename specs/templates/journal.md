@@ -45,6 +45,7 @@ This is where your course plan grows. You bring your teaching idea; the assistan
     "note": "You can step back at any time. A unit only counts as finished once its check has passed and you have approved it."
   },
   "explore": [
+    {"icon": "⏱️", "title": "Quick course", "description": "Name a topic or hand over your own material: one page is written at once, and you can publish it.", "label": "Quick course", "href": "agent:teaching/quick-course", "command": ":quick-course"},
     {"icon": "⚡", "title": "Fast track", "description": "One interview fills context, objectives and didactics at once.", "label": "Fast track", "href": "agent:teaching/scaffold", "command": ":scaffold"},
     {"icon": "🔍", "title": "Improve an existing course", "description": "Only if LiaScript material already exists and should be revised.", "label": "Analyze course", "href": "agent:teaching/analyze-existing", "command": ":analyze-existing"},
     {"icon": "💬", "title": "Just ask", "description": "Ask in your own words whenever something is unclear.", "label": "What can the assistant do?", "href": "agent:teaching/help", "command": ":help"}

@@ -4,7 +4,7 @@
 
 Initializes a new course project by instantiating `journal.md` from the skeleton template, asking for the **track** (what the instructor is planning) and creating or updating its `## Course Context` section.
 
-This is the **first mandatory step** for every new course project.
+This is the **first mandatory step** for every new course project — except a quick course (`tasks/quick-course.md`), which writes its short frame itself.
 The course context acts as the governance layer: it defines the track, the course type, terminology, persona style, conventions, and LiaScript rules that all subsequent tasks will load and follow.
 
 The track decides how much of the journal the course needs: the full track (a course with several units) fills every section in turn; a light track (a mini course, or the design track for the look and images of an existing course) fills only what it needs and marks the other sections "when needed" (see When-Needed Markers below) — they wait, not forgotten, until `:activate-section` takes them in.
@@ -46,6 +46,7 @@ The track decides how much of the journal the course needs: the full track (a co
       2. "Only the look — colours, fonts, logo" → track `design`, `Design scope: look` (Design Track below)
       3. "Only the images — check, replace, add new ones" → track `design`, `Design scope: images`
       4. "Look and images" → track `design`, `Design scope: both`
+   4. "A page right now — you name the topic or give me your material, I write it and you can publish it" → not this task: run `:quick-course` (`tasks/quick-course.md`) with everything known so far; this task saves nothing. Its result is a course on the `mini` track.
    - **Propose instead of asking** when the chat already makes the answer clear (step 1 → Reuse what is known, e.g. "just a short quiz page on …"): show the form with that option preselected and one line "Sounds like {option} — correct?" (translated).
    - **Later stage:** two more tracks are added in a later stage – not offered yet: turning existing material (PDF, slides, web page) into an interactive course (track `convert`), and building or adapting a template (track `template`). They never appear in the form. If the instructor asks for one, say in one line that this is not available yet and offer the options of the form.
    - **Course Context already filled** (e.g. "Revise course frame"): the track is the journal's — its `__Track:__` block, `full` when the block is missing — and is **not asked**; revise in that track (full: steps 3–13, mini: M1–M4, design: D1–D3, where a new course file becomes a new unit and existing units stay). Any wish for another track is a track switch — follow `tasks/activate-section.md` → Track switch instead of this task. The mini save (M4) never overwrites a filled section of the full track (e.g. a full outline): on a revise in the mini track it changes only its own short frame and short outline.

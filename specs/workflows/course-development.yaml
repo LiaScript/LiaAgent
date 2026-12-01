@@ -502,6 +502,10 @@ workflow:
         sequence: [":init-course", ":create-mini-course", ":validate-course 1"]
         note: "One README, unit 1; other sections marked when needed — :activate-section {section} takes one in, or switches to the full track"
         publishing: "only when learners open it by link or platform"
+      quick:
+        sequence: [":quick-course", ":publish-page", ":validate-course 1"]
+        note: "One page in one pass from a topic or the instructor's material: one question round, one confirmation, then written, shown and ready to publish. The result is a mini course; publishing is possible before the thorough check (quick rule of tasks/validate-course.md)"
+        publishing: ":publish-page — one page through the git tools of the preview server, confirmed in the chat"
       single-lesson:
         note_older: "older journals only — new courses take the mini track"
         sequence: [":init-course", ":create-outline", ":create-didactics", ":suggest-templates", ":create-session", ":coauthor-materials", ":validate-course"]
@@ -523,6 +527,7 @@ workflow:
       - :create-agenda
       - :activate-section {section}
       - :create-mini-course
+      - :quick-course {topic?}
       - :suggest-templates {activity?}
       - :manage-templates {name?}
       - :update-dashboard
@@ -561,6 +566,7 @@ workflow:
       - :manage-git
       - :create-project
       - :update-project
+      - :publish-page
       - :develop-template {id}
       - :publish-template {id}
       - :preview {file?} {slide?}

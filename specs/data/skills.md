@@ -50,7 +50,7 @@ command. This is the canonical rule; tasks and agents point here.
 
 | Skill | Agent | Task / step | Use |
 |---|---|---|---|
-| `liascript-syntax` | Teaching | `promote-session`, `coauthor-materials`, `quick-fix` | Authoring reference for every LiaScript construct (quizzes, surveys, effects, TTS, code execution, charts, presentation pattern), in addition to `data/liascript-cheat-sheet.md` |
+| `liascript-syntax` | Teaching | `promote-session`, `coauthor-materials`, `quick-fix`, `quick-course` | Authoring reference for every LiaScript construct (quizzes, surveys, effects, TTS, code execution, charts, presentation pattern), in addition to `data/liascript-cheat-sheet.md` |
 | `liascript-syntax` | Teaching | `validate-syntax`, `validate-course` | Second reference for constructs the cheat sheet does not cover and for unclear findings |
 | `reference-checker` | Teaching | `validate-course` (session and course mode), `coauthor-materials` when sources are added, `save-notes` for research notes | Verify the `References` / sources of a session; requires web access |
 | `liascript-templates` (older name: `template-development`) | Teaching | `suggest-templates`, `manage-templates` | When the instructor needs a macro or template that does not exist yet (own template, JS library integration) |

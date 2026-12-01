@@ -265,10 +265,11 @@ def _nav_content(target_key: str, target: dict, agent: dict) -> str:
     suggest_dev     = coord.get("suggest_development_when") or []
     suggest_try     = coord.get("suggest_try_as_learner_when") or []
     suggest_tpl     = coord.get("suggest_templates_when") or []
+    offer_quick     = coord.get("offer_quick_course_when") or []
     escalation      = coord.get("suggest_escalation_when") or []
     on_switch       = coord.get("on_agent_switch") or []
     role            = (coord.get("role") or "").strip()
-    if suggest_artist or suggest_learner or suggest_dev or suggest_try or suggest_tpl or escalation or on_switch or role:
+    if suggest_artist or suggest_learner or suggest_dev or suggest_try or suggest_tpl or offer_quick or escalation or on_switch or role:
         lines += ["## Agent Coordination", ""]
         if role:
             lines += [role, ""]
@@ -278,6 +279,7 @@ def _nav_content(target_key: str, target: dict, agent: dict) -> str:
             ("Suggest `:agent development`", suggest_dev),
             ("Offer `:suggest-templates`", suggest_tpl),
             ("Offer `:try-as-learner`", suggest_try),
+            ("Offer `:quick-course`", offer_quick),
             ("Suggest escalation", escalation),
             ("On agent switch", on_switch),
         ]:

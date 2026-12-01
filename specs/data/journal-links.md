@@ -35,8 +35,8 @@ in any renderer (VS Code, GitHub, LiaScript without DevServer). In the chat the 
 
 - Label: short verb phrase in the course language (`## Course Context` →
   `Language`), starting with `▶️` (run), `✏️` (revise/redo), `🔍` (check),
-  `👁` (preview), `🚀` (publish — only `development/create-project` and
-  `development/update-project`), or the agent icon for a switch (`🎨` Artist, `🧑‍🎓` Learner,
+  `👁` (preview), `🚀` (publish — only `development/create-project`,
+  `development/update-project` and `development/publish-page`), or the agent icon for a switch (`🎨` Artist, `🧑‍🎓` Learner,
   `🛠️` Development, `🎓` Teaching).
 - Then the command in inline code, exactly as the instructor would type it —
   with values, never raw placeholders (`{description}`). A value left out on
@@ -108,7 +108,7 @@ Rules for action lines:
 | `### {n}. {title}` | computed: **exactly one main action** of that unit by its state (`specs/dashboard/actions.mjs` → `unitAction`); after a check that needs correction ✏️ `coauthor-materials?number={n}` or, when every open point is one small change, ✏️ `quick-fix?number={n}&description=…` — that choice is yours. **Learners' view:** once the material exists, the line also carries 👁 `preview?file={n}` ("How learners see it", translated) as second link after ` · ` — never only inside the `<details>` block. A link to the unit's planning is named "See planning" (translated), never "To unit {n}". All further commands (`promote-session`, `build-session`, `validate-syntax`, `preview`, `quick-fix`, `learner/review-as-persona`) go only into the session's `<details><summary>Technical settings and more actions</summary>` block right after the action line (block order: `templates/session-skeleton.yaml` → `section_layout.entry_order`) |
 | `## Agents` | `configure-agent` (agent asked in chat), `create-learner-persona`, `learner/switch` (only if personas exist) |
 | `## Validation` | `validate-course` (only once every unit of the agenda or overview has material) |
-| `## Publishing` | `development/create-project` (first publication, only if the publishing gate is PASS), `development/update-project` (once `__State:__` is published; same gate) |
+| `## Publishing` | `development/create-project` (first publication, only if the publishing gate is PASS), `development/update-project` (once `__State:__` is published; same gate); a page published with `development/publish-page` is uploaded again with it |
 | `## Notes Backup` | `save-notes`, `save-decision` |
 
 `## Dashboard` has no action line — its data block carries the actions. `## Analysis

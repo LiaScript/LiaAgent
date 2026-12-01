@@ -301,6 +301,14 @@
   },
   "explore": [
    {
+    "icon": "⏱️",
+    "title": "Sofort-Kurs",
+    "description": "Thema nennen oder eigenes Material geben: Eine Seite entsteht sofort, und Sie können sie veröffentlichen.",
+    "label": "Sofort-Kurs",
+    "href": "agent:teaching/quick-course",
+    "command": ":quick-course"
+   },
+   {
     "icon": "⚡",
     "title": "Schnellstart",
     "description": "Ein einziges Gespräch füllt Rahmen, Lernziele und Didaktik auf einmal.",
@@ -348,6 +356,44 @@
   {"title": "Prüfen und freigeben", "why": "Die Prüfung zeigt, ob das Material zu den Zielen und zur Zeit passt; danach geben Sie es frei."}
  ],
  "lightStepTitles": {"frame": "Rahmen und Lernziele", "outline": "Gliederung und Lernziele", "look": "Aussehen", "material": "Material schreiben", "check": "Prüfen", "publish": "Veröffentlichen", "brief": "Wunsch und Steckbrief", "build": "Bauen und testen", "try": "Ausprobieren und freigeben", "images": "Bilder", "frameDesign": "Rahmen"},
+ "quick": {
+  "frameLead": "**Kursrahmen:** bestätigt am {date}.",
+  "tableHead": "| Punkt | Entschieden |",
+  "plan": "Vorhaben",
+  "planValue": "eine Seite, in einem Zug geschrieben (Sofort-Kurs)",
+  "topic": "Thema und Titel",
+  "learners": "Lernende",
+  "time": "Dauer",
+  "timeValue": "etwa {n} Minuten",
+  "person": "Anrede der Lernenden",
+  "access": "Zugang",
+  "accessValue": "über einen Link",
+  "language": "Sprache der Seite",
+  "source": "Quelle",
+  "technical": "Technische Einstellungen für den Assistenten",
+  "note": "Sofort-Kurs: am {date} in einem Zug geschrieben; die gründliche Prüfung ist noch offen.",
+  "outlineTitle": "Titel",
+  "outlineAudience": "Zielgruppe",
+  "outlineObjectives": "Lernziele",
+  "summary": "Zusammenfassung",
+  "decisions": "Entscheidungen",
+  "written": "in einem Zug geschrieben (Sofort-Kurs) – die gründliche Prüfung ist noch offen",
+  "approved": "Material freigegeben",
+  "context": "{learners} · {n} Minuten",
+  "subtitle": "„{title}“ ist geschrieben. Sehen Sie sich die Seite an; die gründliche Prüfung ist noch offen.",
+  "subtitlePublished": "„{title}“ ist veröffentlicht. Die gründliche Prüfung ist noch offen.",
+  "processTitle": "So entsteht Ihre Seite",
+  "processDescription": "Die Schritte vom Rahmen bis zum Link für die Lernenden. Diese Übersicht zeigt immer, wo wir gerade stehen.",
+  "processNote": "Sie können jederzeit einen Schritt zurückgehen. Fertig ist die Seite erst, wenn ihre Prüfung bestanden ist und Sie sie freigegeben haben.",
+  "why": {
+   "frame": "Thema, Lernende, Zeit und die Lernziele bestimmen, was auf die Seite kommt.",
+   "material": "Texte und Quizfragen entstehen aus der Planung.",
+   "check": "Die Prüfung zeigt, ob die Seite zu den Lernzielen, zur Zeit und zu den Lernenden passt.",
+   "publish": "Die Seite bekommt einen Link für die Lernenden."
+  },
+  "unit": {"one": "Lernseite", "many": "Lernseiten"},
+  "instructorAddress": "Sie"
+ },
  "terms": {
   "skeleton": "Planungsskizze",
   "skeletonOnly": "Planungsskizze ✅ · Material offen",

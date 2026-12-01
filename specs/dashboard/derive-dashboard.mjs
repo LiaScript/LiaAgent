@@ -553,7 +553,9 @@ export function derive(journal, input, { date, previous } = {}) {
     const { cards, managed } = exploreCards(journal, expected, data.next?.href);
     const explore = Array.isArray(data.explore) ? data.explore : [];
     // A course step that may come first stands `alongside` the next button (the view shows it there).
-    const result = explore.filter(item => !managed.test(String(item.href ?? "")) || cards.some(card => accepts(card, item.href)))
+    // The quick course is a way to start: once a course frame is saved, its card goes (tasks/quick-course.md step 1).
+    const startCard = item => journal.filled["Course Context"] && String(item.href ?? "") === "agent:teaching/quick-course";
+    const result = explore.filter(item => !startCard(item) && (!managed.test(String(item.href ?? "")) || cards.some(card => accepts(card, item.href))))
       // Any card – managed or the agent's – with the icon of `next` (an agent: link without one shows ▶️) gets ➕ (SK32).
       .map(item => iconOf(item) && iconOf(item) === iconOf(data.next) ? { ...item, icon: "➕" } : item)
       .map(item => {
