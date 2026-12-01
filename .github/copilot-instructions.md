@@ -3549,7 +3549,7 @@ Use this task when:
 
 ## Purpose
 
-From a topic — or a piece of the instructor's own material — to a working page in one pass: one question round, one confirmation, then the page is written, recorded, checked by script, shown, and can be published at once (`tasks/publish-page.md`).
+From a topic — or a piece of the instructor's own material — to a working page in one pass: at most one question round, one confirmation, then the page is written, recorded, checked by script, shown, and can be published at once (`tasks/publish-page.md`).
 
 The result is an ordinary **mini course** (track `mini`, the root `README.md` is unit 1). `quick-course.mjs` writes exactly the journal state the guided way leaves after `tasks/init-course.md` (Mini Track) and `tasks/create-mini-course.md`, so `:validate-course 1`, `:quick-fix 1 …`, `:try-as-learner 1` and the growth offer work unchanged afterwards. This is an **additional** way for an instructor who wants a page now; the guided ways stay as they are.
 
@@ -3578,17 +3578,17 @@ Not read on this way: the frame, mini-course and co-authoring tasks, `tasks/upda
    - The journal already has a course frame: this task does not run. Name the overview's next step; stop.
    - A root `README.md` exists: never overwrite it. A LiaScript course in it is improved the guided way (`:init-course`, "Improve an existing LiaScript course"); anything else is the instructor's to move first. Stop.
    - More than one page is wanted (several lessons, a second topic, more than three objectives or about six slides): say that this way writes one page and offer, in one form, "One page now — the first topic" · "Plan the course step by step" (`:init-course`). Never cut silently.
-2. **One question round, then one proposal.** Collect what is known. Ask **once**, in one message, only for what is missing of: the topic · who the learners are (age or level) · what they should be able to do at the end · the name and the contact address that stand on the page. Whatever is still open after the answer becomes an assumption — never a second round.
+2. **At most one question round, then one proposal.** Collect what is known. A round is needed only when the topic, the learners (age or level) or the name for the page is missing: ask **once**, in one message, for what is missing of these and — as optional, in the same message — for what the learners should be able to do at the end and for a contact address. Never a round for the goal or the address alone: the proposal carries objectives either way, and a page needs no address — publishing asks for it when it is missing. Whatever is still open after the answer becomes an assumption — never a second round.
 
    **The proposal**, in one message (longer than about 20 lines: two messages, the form last):
    - the title;
-   - 1–3 learning objectives, each one observable sentence ("Learners can …", translated). Next to a goal the instructor gave in their own words stands their wording ("You said: … → …", translated). A vague goal ("understand", "get to know") becomes an observable one: no page without objectives;
+   - 1–3 learning objectives, each one observable sentence ("Learners can …", translated). Next to a goal the instructor gave in their own words stands their wording ("You said: … → …", translated). A vague goal ("understand", "get to know") becomes an observable one: no page without objectives. Without a goal from the instructor, name the objectives as your proposal from topic and learners;
    - the slide list: the title slide and about 3–5 slides, one line each, and for every objective the quiz that checks it;
    - the assumptions as a short list: the length (from topic and learners when not given), how learners are addressed and the tone (informal for school learners, formal otherwise), the language (the one the instructor writes in), no pictures (they can follow), the page opens by link, the name on the page; with a source, the part of it the page covers;
    - one line on what this way leaves out: you write from what you know and from the source, look nothing up, and mark what should be checked; the thorough check follows, publishing is possible before it.
 
    One form, translated: "Write it like this" · "Change something" · "Plan step by step instead". A change comes as a typed reply; show the proposal again, starting with "Changed: …". "Plan step by step instead" → `:init-course` with everything known so far; stop.
-3. **Write the page** — `README.md`, the whole file in one write:
+3. **Write the page.** The status before it names the total: writing, recording, checking and showing take about 2 minutes (measured, E29) — not the reference values of `data/agent-links.md` → Durations, which count a fact check this way does not have. Then `README.md`, the whole file in one write:
    - the header: `author:`, `email:` (when given), `version: 1.0.0`, `language:`, `narrator:` (a voice for the language, e.g. `Deutsch Female`, `UK English Female`) — no `import:`, no script;
    - the title as the only `#` heading, below it 2–3 sentences for the learners: what it is about, what they will be able to do, how to start. Every slide of the list is a `##` heading; no other headings;
    - every objective has at least one quiz that can be solved from what the slides show; the options can be told apart, and the right one is neither always first nor always the longest;
@@ -3603,11 +3603,11 @@ Not read on this way: the frame, mini-course and co-authoring tasks, `tasks/upda
      "objectives": ["Learners can …"], "slides": ["Title – one line", "…"],
      "person": "you", "tone": "informal", "author": "…", "contact": "…",
      "summary": "what the learners can do at the end, one or two sentences",
-     "unit": {"one": "lesson", "many": "lessons"}, "source": "file or URL"
+     "source": "file or URL"
    }
    ```
 
-   `contact`, `tone`, `summary`, `unit` and `source` may be left out. Then run `node specs/dashboard/quick-course.mjs .cache/quick-course.json` (on its own): one write. Exit code 2 means nothing was written and says why; fix the draft, or stop and say so. The statements to check go in as open points with `node specs/dashboard/add-point.mjs 1 --from <file>` (a JSON list of `{"topic", "title", "page", "finding"}` — `page` is the slide's title) — one write for all, each titled as a check for the instructor.
+   `contact`, `tone`, `summary` and `source` may be left out. The word for the page comes from the script — `unit` only when the instructor used a word of their own for the page (`"unit": {"one": "…", "many": "…"}`). Then run `node specs/dashboard/quick-course.mjs .cache/quick-course.json` (on its own): one write. Exit code 2 means nothing was written and says why; fix the draft, or stop and say so. The statements to check go in as open points with `node specs/dashboard/add-point.mjs 1 --from <file>` (a JSON list of `{"topic", "title", "page", "finding"}` — `page` is the slide's title) — one write for all, each titled as a check for the instructor.
 5. **Check and show.** Run `node specs/dashboard/check-material.mjs README.md` (on its own, a status line before it).
    - Exit code 1: fix the named errors in one write and run it again, at most twice. Errors that stay are named in the message, and step 6 does not run.
    - Exit code 2 (no rendered check): the page was checked in its source only — say so in the message; the install offer of `data/chat-checks.md` → Offering the Rendered Check waits for the thorough check.
@@ -7573,7 +7573,8 @@ runs in the preview chat, and wherever a task names them also in the terminal. W
   as its topic), no list of the whole workflow, and announce only questions the next task really asks. Do not
   move the page on first contact unless the first sentence says so, never `goto` while `reload_pending` is
   set. A form that replaces an earlier, unanswered question says so. On the empty journal one more sentence,
-  without a link: typing a topic and who it is for brings a first page at once (`tasks/quick-course.md`).
+  without a link: typing a topic, who it is for and the name for the page (for publishing also a contact
+  address) brings a first page at once (`tasks/quick-course.md`).
 
 ## 4. Times
 

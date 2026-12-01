@@ -55,7 +55,8 @@ runs in the preview chat, and wherever a task names them also in the terminal. W
   as its topic), no list of the whole workflow, and announce only questions the next task really asks. Do not
   move the page on first contact unless the first sentence says so, never `goto` while `reload_pending` is
   set. A form that replaces an earlier, unanswered question says so. On the empty journal one more sentence,
-  without a link: typing a topic and who it is for brings a first page at once (`tasks/quick-course.md`).
+  without a link: typing a topic, who it is for and the name for the page (for publishing also a contact
+  address) brings a first page at once (`tasks/quick-course.md`).
 
 ## 4. Times
 

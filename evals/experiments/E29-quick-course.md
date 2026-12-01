@@ -22,7 +22,7 @@ Bestanden bei höchstens 6 Minuten vom ersten Satz bis zum Link und höchstens 3
 
 `claude-opus-5-5`, `high`, `liamcp` 1.6.1. Sieben gewertete Läufe, 16,52 $ (API-Listenpreis, Preistabelle wie in Test 8 bis E28).
 
-Vom ersten Satz bis zum Veröffentlichen-Formular vergehen 2:37 bis 3:12 Minuten. Der Upload selbst wurde nicht gemessen: Auf diesem Rechner ist keine GitHub-Anmeldung der Vorschau gespeichert. Das Ziel „höchstens 3 Eingaben“ verfehlt das Szenario „nur Thema“ mit 4 Eingaben.
+Vom ersten Satz bis zum Veröffentlichen-Formular vergehen 2:37 bis 3:12 Minuten. Der Upload selbst wurde nicht gemessen: Auf diesem Rechner ist keine GitHub-Anmeldung der Vorschau gespeichert. Das Ziel „höchstens 3 Eingaben“ verfehlt das Szenario „nur Thema“ mit 4 Eingaben; nach der Korrektur der Begrüßung sind es 3 (Kontrolllauf s4a, siehe „Korrekturen nach dem Messlauf“).
 
 ## Aufbau
 
@@ -92,12 +92,26 @@ Die Lehrkraft bat in derselben Sitzung um die Prüfung.
 ## Befunde
 
 1. **Reihenfolge entscheidet über das Veröffentlichen.** Vor der Prüfung darf die Seite online, nach einer Prüfung mit Bedenken erst wieder, wenn die Punkte entschieden sind. Das ist die beschlossene Schnellregel. Sie belohnt aber, erst zu veröffentlichen und dann zu prüfen.
-2. **„Nur Thema“ braucht 4 Eingaben.** Der Agent fragt einmal nach dem Ziel und nach Name und Adresse. Das Ziel könnte er annehmen, den Namen nicht. 3 Eingaben gehen nur, wenn der erste Satz den Namen schon enthält.
+2. **„Nur Thema“ braucht 4 Eingaben** (behoben, siehe unten)**.** Der Agent fragt einmal nach dem Ziel und nach Name und Adresse. Das Ziel könnte er annehmen, den Namen nicht. 3 Eingaben gehen nur, wenn der erste Satz den Namen schon enthält.
 3. **Ohne Vorschau-Server** schreibt der Agent die Seite trotzdem, sagt offen, dass er sie weder zeigen noch veröffentlichen kann, und trägt die Freigabe ein.
 4. **Der Agent ruft beim Start `ls` auf** (in mindestens vier Läufen, hier durch die Testeinstellungen abgelehnt), obwohl die Regeln Shell-Befehle zum Lesen verbieten.
-5. **Die Zeitansage im Chat ist zu hoch:** „etwa 4 Minuten“ bei tatsächlich etwa 2.
-6. **Das Einheitenwort schwankt** zwischen den Läufen: „Lernseite“, „Lektion“, „Einheit“. Der Agent setzt es im Entwurf selbst.
+5. **Die Zeitansage im Chat ist zu hoch** (behoben, siehe unten)**:** „etwa 4 Minuten“ bei tatsächlich etwa 2.
+6. **Das Einheitenwort schwankt** (behoben, siehe unten) zwischen den Läufen: „Lernseite“, „Lektion“, „Einheit“. Der Agent setzt es im Entwurf selbst.
 7. **Im Terminal** kam der Vorschlag dreimal als Auswahl-Dialog mit Vorschau und einmal als Text mit Nummern. Beides funktionierte.
+
+## Korrekturen nach dem Messlauf
+
+Drei Befunde sind behoben und in einem Kontrolllauf nachgemessen (s4a: „nur Thema“, der erste Satz nennt auch Name und Kontaktadresse; 2,21 $, davon 1,26 $ nach dem ersten Satz).
+
+| Befund | Änderung | Kontrolllauf s4a |
+|---|---|---|
+| 2: vier Eingaben | Die Begrüßung nennt neben Thema und Zielgruppe auch den Namen für die Seite und, zum Veröffentlichen, eine Kontaktadresse (`data/chat-wording.md`). Eine Fragerunde gibt es nur noch, wenn Thema, Lernende oder Name fehlen. Ohne genanntes Ziel schlägt der Agent die Lernziele vor und sagt das (`tasks/quick-course.md` Schritt 2). | 3 Eingaben, keine Rückfrage. Vorschlag nach 31 s, Veröffentlichen-Formular nach 177 s. |
+| 5: Zeitansage | Die Aufgabe nennt die gemessene Gesamtzeit „etwa 2 Minuten“ (Schritt 3). | „Das dauert insgesamt etwa 2 Minuten“; vom Klick bis zur gezeigten Seite vergingen 2:19 Minuten. |
+| 6: Einheitenwort | Das Beispiel des Entwurfs setzt kein Einheitenwort mehr; das Skript nimmt es aus dem Sprachpaket (Schritt 4). | „Lernseite“ |
+
+- **Zustand:** Journal, Übersicht und Seite sind auch in diesem Lauf fehlerfrei, die Schranke ist nach der Schnellregel offen.
+- **Grenze der drei Eingaben:** Sie gelten, wenn der erste Satz Name und Kontaktadresse enthält. Fehlt der Name, fragt der Agent einmal. Fehlt nur die Adresse, fragt `publish-page` vor dem Veröffentlichen danach; das ist die bestehende Regel, dass Veröffentlichen `email:` im Kopf der Seite braucht.
+- **Aussagekraft:** ein Lauf, ein Szenario. Das Lehrkraft-Skript nennt genau das, worum die Begrüßung bittet.
 
 ## Nicht gemessen
 
