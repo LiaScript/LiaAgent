@@ -310,6 +310,10 @@ found in the tandem tests against regressions (and scenario data leaking into th
    - **Codex, Gemini CLI, …** — register the same server in their MCP configuration
      (Codex: raise `tool_timeout_sec`, a confirmation waits for your click). They receive
      clicks through the `wait_for_event` tool.
+   - **opencode** — reads `AGENTS.md` but not `.mcp.json`: `liamcp init` also writes
+     `opencode.json`; with an older `liamcp`, copy
+     [`specs/templates/opencode.json`](specs/templates/opencode.json) there. Clicks arrive only while the agent waits in its `wait_for_event` loop; after its turn ends,
+     type `weiter` in the terminal and it picks up the saved clicks.
 4. `start` as the first message (or `:start`) creates the empty journal if needed, opens the browser
    and greets you in the chat. `:preview` opens `journal.md` in the browser; `:preview materials/03-…/README.md` shows a
    session's material. `:open-chat` opens the browser chat (and the preview, if no browser is
