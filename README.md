@@ -171,7 +171,7 @@ One exception, the **quick rule**: a quick course may be published with `:publis
 ```bash
 npm install -g @liascript/mcp
 mkdir my-course && cd my-course
-liamcp init        # LiaAgent, LiaScript skills, .mcp.json and agent settings
+liamcp init        # LiaAgent, LiaScript skills, .mcp.json, opencode.json and agent settings
 claude             # or another agent that reads AGENTS.md; clicks in the chat arrive at once with
                    # claude --dangerously-load-development-channels server:liascript
 ```
@@ -310,8 +310,8 @@ found in the tandem tests against regressions (and scenario data leaking into th
    - **Codex, Gemini CLI, …** — register the same server in their MCP configuration
      (Codex: raise `tool_timeout_sec`, a confirmation waits for your click). They receive
      clicks through the `wait_for_event` tool.
-   - **opencode** — reads `AGENTS.md` but not `.mcp.json`: `liamcp init` also writes
-     `opencode.json`; with an older `liamcp`, copy
+   - **opencode** — reads `AGENTS.md` but not `.mcp.json`: `liamcp init` (1.8.2 or newer)
+     also writes `opencode.json`; with an older `liamcp`, copy
      [`specs/templates/opencode.json`](specs/templates/opencode.json) there. Clicks arrive only while the agent waits in its `wait_for_event` loop; after its turn ends,
      type `weiter` in the terminal and it picks up the saved clicks.
 4. `start` as the first message (or `:start`) creates the empty journal if needed, opens the browser
