@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "parked": "2026-12-04",
+  "reason": "Taken out of specs/catalog/templates.json: the header of each of these templates imports another template, LiaScript does not follow such an import, and the catalog format has no field for a second import. The entries are as checked (see each `checked` date) and can go back unchanged; the catalog order is rating, then name.",
+  "templates": [
+    {
+      "id": "lia-coordinate",
+      "name": "lia-coordinate",
+      "icon": "📈",
+      "description": "Interactive coordinate systems for school mathematics on JSXGraph: points, lines, circles, angles and areas, function plots with zeros and extrema, sliders, value tables, hand-drawn graphs, a set square and compass, 3D scenes with points, lines, planes, spheres, solids and transformations, and auto-checked construction, perimeter/area and coordinate quizzes.",
+      "import": "https://raw.githubusercontent.com/MINT-the-GAP/lia-coordinate/ea371a99af53a359a3575816752be972b16ff7f2/README.md",
+      "repo": "https://github.com/MINT-the-GAP/lia-coordinate",
+      "demo": "https://liascript.github.io/course/?https://raw.githubusercontent.com/MINT-the-GAP/lia-coordinate/ea371a99af53a359a3575816752be972b16ff7f2/README.md",
+      "subjects": ["mathematics", "geometry", "algebra", "assessment"],
+      "audiences": ["secondary", "vocational"],
+      "macros": ["@CoordinateSystem", "@AxisLabel", "@CreatePoint", "@Point", "@CoordText", "@distance", "@Line", "@Ray", "@Vector", "@Arc", "@Perpendicular", "@Parallel", "@Midpoint", "@Area", "@angle", "@Circle", "@Tangent", "@CircularSector", "@PlotFunction", "@Zeros", "@Extrema", "@InflectionPoints", "@OrdinateIntercept", "@Intersection", "@Slider", "@PlotInput", "@Schar", "@PerimeterQuiz", "@AreaQuiz", "@ConstructionQuiz", "@CoordinateQuiz", "@GeometryQuiz", "@Reconstruction", "@ReconstructionWithOptions", "@PointOnGraph", "@PointOnGraphWithOptions", "@PointsOnGraph", "@PointsOnGraphWithOptions", "@Table", "@DGS", "@Compass", "@SetSquare", "@Regression", "@Point3D", "@Segment3D", "@Line3D", "@Ray3D", "@Vector3D", "@Plane3D", "@PlanePointNormal3D", "@PlanePointVectors3D", "@Circle3D", "@CircleCenterNormal3D", "@CircleCenterNormalPoint3D", "@Sphere3D", "@SphereRadius3D", "@SphereFourPoints3D", "@Polygon3D", "@Tetrahedron3D", "@Pyramid3D", "@Prism3D", "@Parallelepiped3D", "@Cuboid3D", "@Cylinder3D", "@Cone3D", "@Curve3D", "@Surface3D", "@ConicSection3D", "@Translate3D", "@ReflectPoint3D", "@ReflectLine3D", "@ReflectPlane3D", "@RotateAxis3D", "@Dilate3D", "@Intersection3D", "@ObjectFormat", "@CompassArc", "@AngleBisector", "@TransformPoint", "@Locus", "@Ellipse", "@ObjectZeros", "@ConstructionQuiz3D", "@CombinedConstructionQuiz3D", "@FullscreenNote"],
+      "status": "checked",
+      "checked": "2026-12-04",
+      "note": "Rating 4/5: very rich and actively maintained (last push Nov 2026), long README with an example per macro; almost every macro also has a German alias (e.g. @Koordinatensystem, @Punkt, @Strecke, @Gerade, @Kreis, @Geodreieck, @Zirkel). A course must import JSXGraph as well (https://raw.githubusercontent.com/LiaTemplates/JSXGraph/0.0.3/README.md): LiaScript does not follow the import inside the template header, and without it the boards stay empty (tested). Pinned to commit ea371a9: the only tag (0.0.1) is 77 commits behind and the 0.0.4 the README names does not exist. New since Oct 2026 are the 3D macros (mode=3d), shown in the README as code only; 44 further analytic 3D macros (@DotProduct3D, @PointPlaneDistance3D, @LineRelation3D …) are defined in the header but documented only in the repository's docs/3d-segment-*.md. An optional README.static.md renders static SVG without JSXGraph; a few dashes in the README are mis-encoded."
+    },
+    {
+      "id": "lia-canvas-ocr",
+      "name": "Canvas OCR",
+      "icon": "✍️",
+      "description": "Adds a drawing canvas with handwriting-to-LaTeX recognition: @canvas fills an existing answer field from handwriting, and @BerechneOCR creates a quiz where learners write a complete multi-line calculation (written arithmetic, equations, derivatives, curve tasks) that is checked step by step.",
+      "import": "https://raw.githubusercontent.com/MINT-the-GAP/lia-canvas-ocr/e05e8d620d11bdccadaedf8eaffea9305fc3fc5f/README.md",
+      "repo": "https://github.com/MINT-the-GAP/lia-canvas-ocr",
+      "demo": "https://liascript.github.io/course/?https://raw.githubusercontent.com/MINT-the-GAP/lia-canvas-ocr/e05e8d620d11bdccadaedf8eaffea9305fc3fc5f/README.md",
+      "subjects": ["mathematics", "algebra", "assessment"],
+      "audiences": ["primary", "secondary"],
+      "macros": ["@canvas", "@BerechneOCR"],
+      "status": "checked",
+      "checked": "2026-12-04",
+      "note": "Rating 4/5: very active (Nov 2026) with tests and detailed docs, but pinned to a commit: the only release 0.0.1 contains just @canvas. On first use it downloads the FormulaNet OCR model (~80 MiB) from Hugging Face and transformers.js from jsDelivr/esm.sh; recognition then runs in the browser. Needs Algebrite as a second import in the course (the README names LiaTemplates/algebrite@0.6.3): LiaScript does not follow the import inside the template header. Vector answers need a newer Algebrite revision, as the README explains. Parts of the README and the task options (aufgabe=…) are German; UI texts for languages other than German/English are translated via the external MyMemory API."
+    },
+    {
+      "id": "lia-annotation",
+      "name": "Annotation Overlay",
+      "icon": "🖊️",
+      "description": "Adds a toolbar to every slide so teachers (or learners) can draw freehand annotations with pen and eraser, undo/redo and hide them during a live presentation; optionally recognises handwritten answers (OCR) and turns axis sketches into coordinate systems.",
+      "import": "https://raw.githubusercontent.com/MINT-the-GAP/lia-annotation/954849a46760919fe8c77836b7ef3dadb9aca32d/README.md",
+      "repo": "https://github.com/MINT-the-GAP/lia-annotation",
+      "demo": "https://liascript.github.io/course/?https://raw.githubusercontent.com/MINT-the-GAP/lia-annotation/954849a46760919fe8c77836b7ef3dadb9aca32d/README.md",
+      "subjects": ["presentation", "mathematics", "collaboration"],
+      "audiences": ["primary", "secondary", "vocational", "higher-education"],
+      "macros": [],
+      "status": "checked",
+      "checked": "2026-12-04",
+      "note": "Rating 3/5: UI plugin without macros (import only; control via window.__LIA_ANNOTATION__), README documents toolbar, options panels and JS API. Pinned to commit 954849a: main is 22 commits ahead of tag 0.0.1 (OCR, coordinate widgets, a toolbar that also hosts the lia-marker and lia-board-mode buttons). Imported alone it gives the pen, eraser and undo toolbar; handwriting recognition and coordinate sketches need lia-canvas-ocr, JSXGraph and lia-coordinate imported in the course as well, because LiaScript does not follow the imports in its header (unpinned main branches, used by the README demo). Tag 0.0.1 is a lean pen/eraser-only alternative."
+    },
+    {
+      "id": "lia-freeze-v2",
+      "name": "LiaScript Freeze",
+      "icon": "🧊",
+      "description": "Learners freeze their quiz answers into a submission link; the teacher opens it locked for review with automatic scoring, point corrections and a PDF report, plus an optional timed exam mode.",
+      "import": "https://raw.githubusercontent.com/MINT-the-GAP/lia-freeze-v2/9275d850d7287185625d5995f350097791e4397d/README.md",
+      "repo": "https://github.com/MINT-the-GAP/lia-freeze-v2",
+      "demo": "https://liascript.github.io/course/?https://raw.githubusercontent.com/MINT-the-GAP/lia-freeze-v2/9275d850d7287185625d5995f350097791e4397d/README.md",
+      "subjects": ["assessment"],
+      "audiences": ["secondary", "vocational", "higher-education"],
+      "macros": ["@Abgabe", "@Auswertung", "@ADetails", "@Exam"],
+      "status": "checked",
+      "checked": "2026-12-04",
+      "note": "Rating 3/5: strong assessment use without a server (answers travel in the link) and a very detailed README, but no releases, no licence file, and frequent changes (version 1.0.3 in the header, pinned to commit 9275d85 of 2026-11-29); macro names are German, the interface follows the course language (de/en). Its header imports JSXGraph@main and seven MINT-the-GAP templates from moving branches for the README demo; LiaScript does not follow them, so a course imports the quiz templates it uses itself. The optional F12/Tab/Time tracking should be discussed with learners before use."
+    },
+    {
+      "id": "lia-blockly",
+      "name": "Blockly for Python",
+      "icon": "🧩",
+      "description": "Learners edit Python programs either as Blockly blocks or as text, with both views kept in sync; paired with a Pyodide code block they can run what they built, and quizzes can grade the current code.",
+      "import": "https://raw.githubusercontent.com/jh-488/lia-blockly/dbc1492ad22e21d0fbe592ff0fe55c8159e8e67a/README.md",
+      "repo": "https://github.com/jh-488/lia-blockly",
+      "demo": "https://liascript.github.io/course/?https://raw.githubusercontent.com/jh-488/lia-blockly/dbc1492ad22e21d0fbe592ff0fe55c8159e8e67a/README.md",
+      "subjects": ["programming", "python", "computer-science"],
+      "audiences": ["secondary", "vocational", "higher-education"],
+      "macros": ["@Blockly", "@BlocklyOpt", "@BlocklyId"],
+      "status": "checked",
+      "checked": "2026-10-30",
+      "note": "Rating 4/5: clear README with live examples (options, quiz grading via window.__liaBlockly.getCode, runner pairing with @Pyodide.eval); strong bridge from block to text programming. Pinned to commit (no tag/release, single author, last push 2026-08); the bundle loads BlockMirror from jsDelivr @master and Blockly 10.4.3 from unpkg, so it needs internet and is not fully reproducible. Running the code with @Pyodide.eval needs the Pyodide template as a second import in the course, as the README shows: LiaScript does not follow the import inside the template header."
+    }
+  ]
+}
