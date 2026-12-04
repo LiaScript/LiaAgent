@@ -48,6 +48,9 @@ works in the terminal and wants to move to the browser.
    sentence; the one link stays the Dashboard's next. A `chat` message also unfolds a collapsed
    chat; `get_state.chat` only says that a chat exists, not that it is unfolded.
 5. Say in the terminal in one line that the chat is open in the browser.
+6. **Wait for the browser** — only when browser events arrive neither as `<channel>` tags nor through a
+   Monitor (opencode, Copilot CLI, …): right after that line, in the same reply, call `wait_for_event` and
+   keep calling it (`data/agent-links.md` → Handling Events → Waiting without channels or a Monitor).
 
 ## Rules
 
