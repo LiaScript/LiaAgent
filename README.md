@@ -302,7 +302,7 @@ found in the tandem tests against regressions (and scenario data leaking into th
 2. `liamcp init` writes `.mcp.json` (and the agent settings) into the folder; without it, copy
    [`specs/templates/mcp.json`](specs/templates/mcp.json) to `.mcp.json` in the project
    root (`:init-course` and `:scaffold` offer to do it). The agent then starts
-   `liamcp --mcp --live -i journal.md` by itself.
+   `liamcp --mcp --live --proxy full --pdf -i journal.md` by itself.
 3. Start your agent:
    - **Claude Code** — clicks arrive immediately through
      [channels](https://code.claude.com/docs/en/channels):

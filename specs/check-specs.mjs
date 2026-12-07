@@ -1108,7 +1108,7 @@ test("events are received by the rules of the specs alone, and Claude Code keeps
 
 test("the Mistral Vibe template allows the chat tools and a wait of 290 s", () => {
   const toml = read("templates/vibe-config.toml");
-  assert.match(toml, /^\[\[mcp_servers\]\]\nname = "liascript"\ntransport = "stdio"\ncommand = "liamcp"\nargs = \["--mcp", "--live", "-i", "journal\.md"\]/m);
+  assert.match(toml, /^\[\[mcp_servers\]\]\nname = "liascript"\ntransport = "stdio"\ncommand = "liamcp"\nargs = \["--mcp", "--live", "--proxy", "full", "--pdf", "-i", "journal\.md"\]/m);
   assert.ok(Number(toml.match(/^tool_timeout_sec = (\d+)/m)?.[1]) > 290, "the tool timeout is above the wait of 290 s");
   const allowed = [...toml.matchAll(/^\[tools\.liascript_(\w+)\]\npermission = "always"/gm)].map(match => match[1]).sort();
   assert.deepEqual(allowed, ["chat", "find_teacher", "get_state", "goto", "outline", "read_chat", "read_section", "set_agent", "wait_for_event"]);

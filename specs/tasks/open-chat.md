@@ -30,7 +30,7 @@ Keep terminal output to the preview link, the result of the handoff, and any blo
    - no `.mcp.json` in this folder: run `liamcp init` in this folder first;
    - otherwise start the agent again in this folder and let it use the server `liascript` — allow it
      when asked (Claude Code: at start or with `/mcp`), trust the folder (Codex, Mistral Vibe); an agent
-     without settings from `liamcp init` registers `liamcp --mcp --live -i journal.md` as MCP server in
+     without settings from `liamcp init` registers `liamcp --mcp --live --proxy full --pdf -i journal.md` as MCP server in
      its own configuration, as `.mcp.json` shows (`data/agent-links.md` → MCP Gate → Setup for the
      instructor).
    Do not start a server yourself. Stop.

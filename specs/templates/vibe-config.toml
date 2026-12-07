@@ -6,7 +6,7 @@
 name = "liascript"
 transport = "stdio"
 command = "liamcp"
-args = ["--mcp", "--live", "-i", "journal.md"]
+args = ["--mcp", "--live", "--proxy", "full", "--pdf", "-i", "journal.md"]
 startup_timeout_sec = 30
 # The assistant waits for your next click or message with wait_for_event, up to 290 s
 # per call. Vibe ends a tool call after 60 s unless this line raises the limit.

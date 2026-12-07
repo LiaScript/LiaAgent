@@ -33,7 +33,7 @@ seconds, not after all the reading. Read the files below while the page loads.
    - if `.mcp.json` is missing: run `liamcp init` in this folder first;
    - otherwise start the agent again in this folder and let it use the server `liascript` — allow it
      when asked (Claude Code: at start or with `/mcp`), trust the folder (Codex, Mistral Vibe); other
-     agents register `liamcp --mcp --live -i journal.md` as MCP server in their own configuration, as
+     agents register `liamcp --mcp --live --proxy full --pdf -i journal.md` as MCP server in their own configuration, as
      `.mcp.json` shows.
    Do not start a server yourself. Stop.
 2. **Journal:** if `journal.md` does not exist, create it as the byte-for-byte copy of the empty journal:

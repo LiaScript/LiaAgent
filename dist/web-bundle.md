@@ -3194,7 +3194,7 @@ Keep terminal output to the preview link, the result of the handoff, and any blo
    - no `.mcp.json` in this folder: run `liamcp init` in this folder first;
    - otherwise start the agent again in this folder and let it use the server `liascript` — allow it
      when asked (Claude Code: at start or with `/mcp`), trust the folder (Codex, Mistral Vibe); an agent
-     without settings from `liamcp init` registers `liamcp --mcp --live -i journal.md` as MCP server in
+     without settings from `liamcp init` registers `liamcp --mcp --live --proxy full --pdf -i journal.md` as MCP server in
      its own configuration, as `.mcp.json` shows (`data/agent-links.md` → MCP Gate → Setup for the
      instructor).
    Do not start a server yourself. Stop.
@@ -4329,7 +4329,7 @@ seconds, not after all the reading. Read the files below while the page loads.
    - if `.mcp.json` is missing: run `liamcp init` in this folder first;
    - otherwise start the agent again in this folder and let it use the server `liascript` — allow it
      when asked (Claude Code: at start or with `/mcp`), trust the folder (Codex, Mistral Vibe); other
-     agents register `liamcp --mcp --live -i journal.md` as MCP server in their own configuration, as
+     agents register `liamcp --mcp --live --proxy full --pdf -i journal.md` as MCP server in their own configuration, as
      `.mcp.json` shows.
    Do not start a server yourself. Stop.
 2. **Journal:** if `journal.md` does not exist, create it as the byte-for-byte copy of the empty journal:
@@ -6097,7 +6097,7 @@ _No notes yet._
   "mcpServers": {
     "liascript": {
       "command": "liamcp",
-      "args": ["--mcp", "--live", "-i", "journal.md"]
+      "args": ["--mcp", "--live", "--proxy", "full", "--pdf", "-i", "journal.md"]
     }
   }
 }
@@ -6217,7 +6217,7 @@ template:
   "mcp": {
     "liascript": {
       "type": "local",
-      "command": ["liamcp", "--mcp", "--live", "-i", "journal.md"]
+      "command": ["liamcp", "--mcp", "--live", "--proxy", "full", "--pdf", "-i", "journal.md"]
     }
   }
 }
@@ -6668,7 +6668,7 @@ template:
 name = "liascript"
 transport = "stdio"
 command = "liamcp"
-args = ["--mcp", "--live", "-i", "journal.md"]
+args = ["--mcp", "--live", "--proxy", "full", "--pdf", "-i", "journal.md"]
 startup_timeout_sec = 30
 # The assistant waits for your next click or message with wait_for_event, up to 290 s
 # per call. Vibe ends a tool call after 60 s unless this line raises the limit.

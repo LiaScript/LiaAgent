@@ -3,7 +3,7 @@
   "mcp": {
     "liascript": {
       "type": "local",
-      "command": ["liamcp", "--mcp", "--live", "-i", "journal.md"]
+      "command": ["liamcp", "--mcp", "--live", "--proxy", "full", "--pdf", "-i", "journal.md"]
     }
   }
 }
