@@ -1,0 +1,45 @@
+# Mistral Vibe: the LiaScript DevServer as MCP server, the counterpart of .mcp.json.
+# Copy this file to .vibe/config.toml in the course folder. Vibe loads it only once the
+# folder is trusted, and only when a session starts.
+
+[[mcp_servers]]
+name = "liascript"
+transport = "stdio"
+command = "liamcp"
+args = ["--mcp", "--live", "-i", "journal.md"]
+startup_timeout_sec = 30
+# The assistant waits for your next click or message with wait_for_event, up to 290 s
+# per call. Vibe ends a tool call after 60 s unless this line raises the limit.
+tool_timeout_sec = 600
+# If the browser does not open by itself, open the link the assistant prints. Vibe hands
+# the server only a few environment variables; on Linux the display can be passed on:
+# env = { DISPLAY = ":0", WAYLAND_DISPLAY = "wayland-1", XDG_RUNTIME_DIR = "/run/user/1000" }
+
+# The tools of the preview and the chat, called again and again. Vibe names them
+# liascript_<tool>. write_section, run_in_page and the git tools keep asking.
+[tools.liascript_get_state]
+permission = "always"
+
+[tools.liascript_goto]
+permission = "always"
+
+[tools.liascript_set_agent]
+permission = "always"
+
+[tools.liascript_read_section]
+permission = "always"
+
+[tools.liascript_read_chat]
+permission = "always"
+
+[tools.liascript_chat]
+permission = "always"
+
+[tools.liascript_wait_for_event]
+permission = "always"
+
+[tools.liascript_outline]
+permission = "always"
+
+[tools.liascript_find_teacher]
+permission = "always"

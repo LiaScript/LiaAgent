@@ -92,6 +92,8 @@ def _read_file_bundle(file: Path, name: str) -> str:
         content = f"```yaml\n{content}\n```"
     elif name.endswith(".json"):
         content = f"```json\n{content}\n```"
+    elif name.endswith(".toml"):
+        content = f"```toml\n{content}\n```"
 
     # The nav part of the Teaching-Agent (commands, links, coordination) follows its definition as plain YAML.
     if name.startswith("agents/") and not name.endswith(".nav.yaml"):

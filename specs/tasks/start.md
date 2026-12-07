@@ -26,13 +26,15 @@ seconds, not after all the reading. Read the files below while the page loads.
 
 ## Steps
 
-1. **MCP gate closed** (the `liascript` tools `get_state`, `goto` and `chat` are not available): say in the
-   terminal, in the language of the instructor's message (English for a bare `start`), in three short lines:
-   - the browser chat needs the LiaScript DevServer as a tool of this agent;
+1. **MCP gate closed** (one of the `liascript` tools `get_state`, `goto`, `set_agent`, `read_chat` and
+   `chat` is not listed): say in the terminal, in the language of the instructor's message (English for a
+   bare `start`), in three short lines:
+   - the browser chat needs the LiaScript DevServer as a tool of this agent, and which tool is missing;
    - if `.mcp.json` is missing: run `liamcp init` in this folder first;
-   - otherwise restart the agent in this folder and allow the server `liascript` when asked (Claude Code:
-     at start or with `/mcp`; other agents: register `liamcp --mcp --live -i journal.md` as MCP server in
-     their own configuration, as `.mcp.json` shows).
+   - otherwise start the agent again in this folder and let it use the server `liascript` — allow it
+     when asked (Claude Code: at start or with `/mcp`), trust the folder (Codex, Mistral Vibe); other
+     agents register `liamcp --mcp --live -i journal.md` as MCP server in their own configuration, as
+     `.mcp.json` shows.
    Do not start a server yourself. Stop.
 2. **Journal:** if `journal.md` does not exist, create it as the byte-for-byte copy of the empty journal:
    `cp specs/templates/journal.md journal.md` (on its own). This is the only write before the instructor's
@@ -40,8 +42,10 @@ seconds, not after all the reading. Read the files below while the page loads.
 3. **Open the chat:** run `tasks/open-chat.md` steps 2–4. Call `get_state` and, without a connected
    browser, `goto` with `file: journal.md`; only now read the Inputs. If the preview is still loading or
    `goto` reports no browser, follow the shared first-connection wait before continuing. Connect this
-   session (roster, event subscription, `read_chat` without arguments). When greeting is due and the
-   chat has saved entries the pick-up sentence of its step 4 replaces the greeting.
+   session (roster, event delivery, `read_chat` without arguments). A call that is refused:
+   `tasks/open-chat.md` → Blocked calls — also `read_section`, when the course context is read through
+   the DevServer. When greeting is due and the chat has saved entries the pick-up sentence of its step 4
+   replaces the greeting.
 
    **Language first:** in the shared step 3, on the empty journal, apply `data/chat-language.md` →
    Language before the frame with `get_state.browser_lang` (language pack first, one write). The roster
@@ -55,7 +59,7 @@ seconds, not after all the reading. Read the files below while the page loads.
 
 ## Rules
 
-- Setup only: writes nothing but the copy of the empty journal and the language switch of step 4.
+- Setup only: writes nothing but the copy of the empty journal and the language switch (Language first).
 - Never opens a browser-automation window instead of the instructor's browser; never a second preview tab
   when a browser is connected.
 - A second `start` in the same session behaves like `:open-chat`.

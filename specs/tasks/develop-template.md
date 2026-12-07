@@ -71,7 +71,8 @@ Use this task when:
 4. **Test** — each command on its own:
    - `node --test lia-templates/{id}/check.mjs`
    - with the MCP gate open: show `lia-templates/{id}/README.md` in the preview (`goto`) and use
-     `run_in_page` to check that every macro rendered and that the console shows no error
+     `run_in_page` to check that every macro rendered and that the console shows no error (a refused
+     call: `tasks/open-chat.md` → Blocked calls)
    - the rendered check `node specs/dashboard/check-material.mjs lia-templates/{id}/README.md`; if it prints
      "Rendered check not possible": `data/chat-checks.md` → Offering the Rendered Check
    Fix what fails before step 5. Name each result with how it was checked (`data/chat-checks.md` → Say how

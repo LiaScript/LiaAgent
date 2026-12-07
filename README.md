@@ -307,10 +307,19 @@ found in the tandem tests against regressions (and scenario data leaking into th
    - **Claude Code** — clicks arrive immediately through
      [channels](https://code.claude.com/docs/en/channels):
      `claude --dangerously-load-development-channels server:liascript`
-   - **Codex CLI** — `liamcp init` writes `.codex/config.toml` in a fresh project. Register the server
-     there if you already have a project config. Type `start` in Codex. If the browser needs longer to
+   - **Codex CLI** — `liamcp init` (1.11.0 or newer) writes `.codex/config.toml` with the server and
+     the approvals for the preview and the chat; `liamcp update` adds them to a config you already
+     have. Trust the folder when Codex asks, then type `start`. If the browser needs longer to
      open, follow the link printed in Codex. The same turn waits for the connection and picks up browser
-     messages and clicks through `wait_for_event`.
+     messages and clicks through `wait_for_event`. The git tools get no approval: with an approval
+     policy that never asks, publishing from the chat (`:publish-page`) is refused until you add
+     `[mcp_servers.liascript.tools.<tool>]` with `approval_mode = "approve"` for `git_login`,
+     `git_publish`, `git_sync` and `git_status` yourself.
+   - **Mistral Vibe** — gets no settings from `liamcp init`: copy
+     [`specs/templates/vibe-config.toml`](specs/templates/vibe-config.toml) to `.vibe/config.toml`,
+     trust the folder and start a new session. Vibe has neither channels nor a Monitor and does not
+     show the server's own instructions; it serves the chat with the `wait_for_event` loop of the
+     LiaAgent rules. Not yet measured in a full run.
    - **Gemini CLI and other MCP clients** — register the same server in their MCP configuration.
      Without push delivery, they receive clicks through `wait_for_event`.
    - **opencode** — reads `AGENTS.md` but not `.mcp.json`: `liamcp init` (1.8.2 or newer)

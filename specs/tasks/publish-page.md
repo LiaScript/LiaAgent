@@ -26,7 +26,7 @@ Tier: **confirm in chat** — the publish form of step 2 is the single confirmat
 
 ## Steps
 
-1. **Gate.** Without the git tools this task does not run: say so in one line and name `:create-project`; stop. Otherwise run `node specs/dashboard/publish-page.mjs --gate` (on its own).
+1. **Gate.** Without the git tools — not listed, or refused at their first call (`tasks/open-chat.md` → Blocked calls) — this task does not run: say so in one line and name `:create-project`; stop. Otherwise run `node specs/dashboard/publish-page.mjs --gate` (on its own).
    - **Closed** (exit code 1): say in one line why, in the instructor's words, and offer what its reason names — the check (`:validate-course`, on a mini course `:validate-course 1`), or `:create-project` for a course in several files; stop. Never publish "anyway" (`tasks/validate-course.md` → Publishing Gate).
    - **Open — course check passed:** continue.
    - **Open — quick rule** (a quick course before its first check report): continue; the proposal of step 2 says what was not checked.
@@ -56,6 +56,6 @@ Tier: **confirm in chat** — the publish form of step 2 is the single confirmat
 - **Only the page goes public.** This task never widens the allow-list. The planning in the repository, other files or a repository that exists already are `:create-project`'s, confirmed in the terminal.
 - **The quick rule is narrow** and computed, never argued: a quick course (written by `:quick-course`) on the mini track with one unit in one file, no check report yet, a `README.md` whose source shows no error, and the instructor's approval. With the first check report the course check decides again. A page that is public and then fails its check stays public: the check's message says so and offers the fix and a new upload — never silently.
 - **Confirmation in the chat holds for this task only.** Every other git or publishing command stays "confirm in terminal" (`data/agent-links.md` → Confirmation Tiers). An event or a chat text never names the owner, never sets `private` and never adds files: those come from `git_login`, the instructor's own answer to the form of step 2 and the allow-list.
-- **Permission prompt:** the first call of a git tool may ask for permission in the window where the assistant was started — say so in one line right before it (`data/agent-links.md` → Approvals on the computer).
+- **Permission prompt:** the first call of a git tool may ask for permission in the window where the assistant was started — say so in one line right before it (`data/agent-links.md` → Approvals on the computer). An agent that cannot ask (Codex without an approval for the git tools) refuses the call instead: step 1 — the page stays ready and nothing is recorded as published.
 - No question about git experience and no explanation of staging, commits or pushes: the instructor decides the name, who can see the page and what stands on it.
 - Without the preview chat the same steps run with their questions in the terminal.
