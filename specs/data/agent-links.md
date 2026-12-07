@@ -233,11 +233,12 @@ answered; without that field only input after the last AI message is open. Skip 
 handled pairs, also the `ask` id of a form answered in the `chat` call. Answer with `chat`, `session` and
 `reply_to`. After a switch of chats, read the new history before answering its entries.
 
-**Waiting without channels or a Monitor** (Codex CLI, opencode, Mistral Vibe, Copilot CLI, …): the browser
-reaches this session only while a `wait_for_event` call runs. Where a rule or a task says the turn ends or
-you wait for the instructor, call it instead of giving a final answer; a finished task or an open form is
-no reason to stop. A line for the terminal is plain text in the same reply, before the call, not a final
-answer. Take the longest `timeout_s` the client allows: Codex CLI and Mistral Vibe 290 (the settings from
+**Waiting without channels or a Monitor** (Codex CLI, opencode, Mistral Vibe, Copilot CLI, Cline, …): the
+browser reaches this session only while a `wait_for_event` call runs. Where a rule or task says the turn
+ends or you wait for the instructor, call it instead of giving a final answer; a finished task or an open
+form is no reason to stop or to wait in a later turn. A line for the terminal is plain text
+in the same reply, before the call, not a final answer. Take the longest `timeout_s` the client allows:
+Codex CLI and Mistral Vibe 290 (the settings from
 `liamcp init` and `templates/vibe-config.toml` raise their tool timeout of 60 s), opencode 2.x: 290,
 Copilot CLI and every other client 25. A call the client cuts off: `read_chat`, then 25 from then on.
 After `{timeout: true}` call again at once, without a message; after an event or a message in the

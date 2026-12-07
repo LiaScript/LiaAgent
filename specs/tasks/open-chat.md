@@ -36,7 +36,9 @@ Keep terminal output to the preview link, the result of the handoff, and any blo
    Do not start a server yourself. Stop.
 2. **Browser:** call `get_state`. If no browser is connected (`connected: false`), give
    `get_state.url` in the terminal as the preview link, then call `goto` with `file: journal.md`.
-   It opens the instructor's default browser. Do not open it in a browser-automation window instead:
+   The link stands in your own reply text, on its own line, before that call: the instructor does not
+   see tool results (in an editor chat panel such as Cline that panel is the terminal).
+   `goto` opens the instructor's default browser. Do not open it in a browser-automation window instead:
    the instructor would not see it as their browser. If `goto` reports `no browser connected` (an agent
    that hands the server no display), the link is the way in: use the connection wait below. If a
    browser is already connected, use that tab.
@@ -50,7 +52,8 @@ Keep terminal output to the preview link, the result of the handoff, and any blo
 3. **Connect this session** once the preview is ready. Read the Inputs if still pending. On `start`, apply
    its language step before the roster. Register all four roles with `set_agent` if any are missing or
    the course language was just set. Set up the one way events reach this session
-   (`data/agent-links.md` → Handling Events → Receiving events): nothing where they already arrive; one
+   (`data/agent-links.md` → Handling Events → Receiving events): nothing where they already arrive on
+   their own (an event that a `wait_for_event` call returned, also in step 2, does not count); one
    Monitor where the agent has that tool; otherwise poll once now — `wait_for_event` with
    `timeout_s: 0`, where `{timeout: true}` is a successful empty poll — and keep an event it returns.
    Read the current chat with `read_chat` without arguments and handle pending input together with that
@@ -68,9 +71,11 @@ Keep terminal output to the preview link, the result of the handoff, and any blo
    `get_state.url` — only after the roster and history calls, the event setup and any required chat
    message worked. From then on, greet, ask and answer with `chat`.
 6. **Wait for the browser** — only when events arrive neither as `<channel>` tags nor through a Monitor,
-   bridge or plugin (Codex CLI, opencode, Mistral Vibe, Copilot CLI, …): right after that line, in the
-   same reply, call `wait_for_event` and keep calling it (`data/agent-links.md` → Handling Events →
-   Waiting without channels or a Monitor).
+   bridge or plugin (Codex CLI, opencode, Mistral Vibe, Copilot CLI, Cline, …), also when step 2 or 3
+   got its events from `wait_for_event`: right after that line, in the same reply, call `wait_for_event`
+   and keep calling it in this turn (`data/agent-links.md` → Handling Events → Waiting without channels
+   or a Monitor). Never leave the wait for a later turn: a reply without a tool call ends the turn, and
+   the browser stays cut off until the instructor writes in the terminal.
 
 ## Blocked calls
 

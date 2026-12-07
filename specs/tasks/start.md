@@ -40,7 +40,8 @@ seconds, not after all the reading. Read the files below while the page loads.
    `cp specs/templates/journal.md journal.md` (on its own). This is the only write before the instructor's
    first answer. An existing journal stays as it is.
 3. **Open the chat:** run `tasks/open-chat.md` steps 2–4. Call `get_state` and, without a connected
-   browser, `goto` with `file: journal.md`; only now read the Inputs. If the preview is still loading or
+   browser, write its `url` as the preview link in your reply, then `goto` with `file: journal.md`;
+   only now read the Inputs. If the preview is still loading or
    `goto` reports no browser, follow the shared first-connection wait before continuing. Connect this
    session (roster, event delivery, `read_chat` without arguments). A call that is refused:
    `tasks/open-chat.md` → Blocked calls — also `read_section`, when the course context is read through
