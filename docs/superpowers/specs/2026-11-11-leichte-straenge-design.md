@@ -19,7 +19,7 @@ Ziel sind **leichte Stränge**: eigene, kurze Entwicklungswege für typische kle
 Wächst das Vorhaben, wird ein Abschnitt einfach aktiviert – nichts wird umgebaut.
 
 Dazu kommt eine Lücke, die alle Wege betrifft: Nach einem Neustart weiß der Agent nicht mehr, was im Chat
-besprochen, aber noch nicht gespeichert wurde. Der Chat liegt bereits in `.chats/` und wird von liadev
+besprochen, aber noch nicht gespeichert wurde. Der Chat liegt bereits in `.chats/` und wird von liamcp
 fortgeführt; der Agent soll ihn als Gedächtnis nutzen.
 
 ## 2. Ziele, Nicht-Ziele, Anti-Ziele
@@ -193,7 +193,7 @@ gilt nur, wenn es im Journal steht. *(Entscheidung des Entwurfs; die Lehrkraft h
 
 **Speichermarke:** Jede Chat-Nachricht, die eine Speicherung bestätigt, trägt eine unsichtbare, feste Marke
 im Markdown (z. B. `<!-- saved: <Abschnitt/Datei> -->`; genaue Form Sache des Bauenden). Die Regel steht
-einmal zentral bei der Speicherbestätigung (`data/chat-dialog.md`), nicht in jeder Aufgabe. liadev und
+einmal zentral bei der Speicherbestätigung (`data/chat-dialog.md`), nicht in jeder Aufgabe. liamcp und
 `read_chat` werden dafür nicht geändert. *(Entscheidung des Entwurfs, nach der Prüfung: Raten aus dem Text
 wäre zu unzuverlässig.)*
 
@@ -203,7 +203,7 @@ wäre zu unzuverlässig.)*
   nach etwa einer Stunde) bleibt; das Anknüpfen ersetzt dann die Begrüßung.
 - Ungespeicherte Entscheidungen: **anbieten** zu speichern, nie still eintragen.
 - Widerspruch zwischen Chat und Journal: das Journal gilt; der Agent nennt den Unterschied und fragt.
-- Formulare von vor dem Neustart sind geschlossen (Verhalten von liadev) – der Agent fragt neu, statt auf
+- Formulare von vor dem Neustart sind geschlossen (Verhalten von liamcp) – der Agent fragt neu, statt auf
   eine alte Antwort zu warten.
 - Ohne MCP-Gate (nur Terminal) entfällt das; der Agent liest dann wie heute nur das Journal.
 

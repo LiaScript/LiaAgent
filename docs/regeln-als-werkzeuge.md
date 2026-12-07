@@ -176,7 +176,7 @@ Aufwand: **klein** = ein überschaubares Skript oder eine Werkzeugoption · **mi
 
 ### 13. Abschnitts-Schema beim Schreiben prüfen
 - **Ersetzt:** die Regeln zu flachen Abschnitten, Überschriftenebenen, `<section>`-Hüllen, `data-key`-Labels, Tabellen- und `<details>`-Layout, Reihenfolge der `####`-Blöcke (etwa 6 KB, `teaching-agent.yaml:191-200` u. a.).
-- **Werkzeug:** Jede Vorlage bekommt ein kleines `layout_check`. `validate-journal.mjs --section <name>` prüft es. `write_section`/`apply_save` rufen die Prüfung vor dem Schreiben auf (Projekt-Hook, z. B. `.liadev.json` → `onWrite`) und lehnen mit genauer Meldung ab.
+- **Werkzeug:** Jede Vorlage bekommt ein kleines `layout_check`. `validate-journal.mjs --section <name>` prüft es. `write_section`/`apply_save` rufen die Prüfung vor dem Schreiben auf (Projekt-Hook, z. B. `.liamcp.json` → `onWrite`) und lehnen mit genauer Meldung ab.
 - **Gebrochen in Tests:** Stufen in Fließtext (R2-S13), `1\.` statt Tabellenziffer (R4-S5/D2), Überschrift im `<section>` und dadurch falsche Folie (R5-P1).
 - **Aufwand / Nutzen:** mittel / **hoch**. Fehler werden beim Schreiben abgefangen statt in einer späteren Migration.
 
