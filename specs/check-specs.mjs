@@ -146,7 +146,7 @@ test("commands never stand in the chat, only in journal.md after their link", ()
 
 test("start: the first command after liamcp init creates the empty journal, opens the browser and greets in the chat", () => {
   const task = read("tasks/start.md");
-  for (const phrase of ["`cp specs/templates/journal.md journal.md`", "run `liamcp init` in this folder first", "`tasks/open-chat.md` steps 2–5", "Language before the frame", "Do not start a server yourself"]) assert.ok(task.includes(phrase), `tasks/start.md lost: ${phrase}`);
+  for (const phrase of ["`cp specs/templates/journal.md journal.md`", "run `liamcp init` in this folder first", "`tasks/open-chat.md` steps 2–4", "Language before the frame", "Do not start a server yourself"]) assert.ok(task.includes(phrase), `tasks/start.md lost: ${phrase}`);
   const yaml = teachingAgent();
   assert.match(yaml, /^ {2}:start: "run task `tasks\/start\.md`/m);
   assert.match(yaml, /on_activation:\n\s+- "If the instructor's first message is only `start`/, "start is the first activation rule");
@@ -461,7 +461,7 @@ test("open-chat is a navigation command of every agent and opens a collapsed cha
   assert.match(task, /never writes `journal\.md`/);
   assert.match(task, /opens the instructor's\s+default browser/);
   assert.match(task, /Do not open it in a browser-automation window instead/);
-  assert.match(task, /if\s+`connected` is still `false`, give `get_state\.url` in the terminal/);
+  assert.match(task, /On `no browser connected`, give\s+`get_state\.url` in a terminal progress message at once/);
   assert.match(read("data/agent-links.md"), /\| \*\*run\*\* \|[^\n]*`open-chat`/);
 });
 
@@ -1052,4 +1052,14 @@ test("start opens the browser before it reads its rule sheets (opencode with a s
   const steps = task.split("## Steps")[1].split("\n## ")[0].trim().split(/\n(?=\d+\. )/);
   const open = flat(steps.find(step => step.includes("**Open the chat:**")) ?? "");
   assert.ok(open.indexOf("`goto`") > -1 && open.indexOf("`goto`") < open.indexOf("read the Inputs"), "step 3 opens the browser, then reads the Inputs");
+});
+
+test("start and open-chat keep the current turn alive for a late browser connection", () => {
+  const start = flat(read("tasks/start.md"));
+  assert.match(start, /`tasks\/open-chat\.md` steps 2–4.*shared first-connection wait before continuing/);
+  const task = flat(read("tasks/open-chat.md"));
+  assert.match(task, /On `no browser connected`.*terminal progress message at once.*call `wait_for_event` right after the link in the same turn for up to two minutes/);
+  assert.match(task, /Call `get_state` after an event or timeout.*both `connected` and `chat` are true, go straight to step 3/);
+  assert.match(task, /Register all four roles with `set_agent`.*`read_chat` without arguments.*If you handled a pending entry or the preview has an open form, skip step 4/);
+  assert.match(task, /A queued event and its saved chat entry are the same input.*Skip entries already handled through the other path/);
 });

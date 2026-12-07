@@ -20,7 +20,7 @@ seconds, not after all the reading. Read the files below while the page loads.
 
 - `journal.md`, if it exists: `node specs/dashboard/status.mjs` (language, next action, units, line ranges), then
   `## Course Context` by its line range with the file-reading tool.
-- `tasks/open-chat.md` — steps 2–5 run as part of this task.
+- `tasks/open-chat.md` — shared browser connection and chat setup.
 - `data/agent-links.md` (core: MCP Gate, Agent Roster) and `data/chat-wording.md`, read once per session.
 - Rule sheets, read completely with this task (`data/agent-links.md` → Chat Conduct → Rule sheets): `data/chat-language.md`, `data/chat-memory.md`
 
@@ -37,20 +37,19 @@ seconds, not after all the reading. Read the files below while the page loads.
 2. **Journal:** if `journal.md` does not exist, create it as the byte-for-byte copy of the empty journal:
    `cp specs/templates/journal.md journal.md` (on its own). This is the only write before the instructor's
    first answer. An existing journal stays as it is.
-3. **Open the chat:** run `tasks/open-chat.md` steps 2–5 — `get_state`; without a connected browser `goto`
-   with `file: journal.md`, which opens the instructor's default browser; only now read the Inputs; connect
-   this session (roster, event subscription, `read_chat` without arguments); greet — with saved chat entries the pick-up sentence of its step 4 replaces the greeting. Wait for the browser with `get_state` for at most about 10 s; if
-   it is still not connected, give `get_state.url` in the terminal as the link to open, and stop.
-4. **Language first:** on the empty journal, before the greeting, the switch of `data/chat-language.md` →
-   Language before the frame runs with `get_state.browser_lang` (language pack first, one write) and the
-   roster labels follow the course language. The greeting is the first contact
-   (`data/chat-wording.md` → First contact): one sentence what this is, exactly one link — the Dashboard's
-   `next`, on the empty journal "start the course" (`init-course`).
-5. **Terminal:** one line that the chat is open in the browser, with `get_state.url`, and that the work goes
-   on there.
-6. **Wait for the browser** — only when browser events arrive neither as `<channel>` tags nor through a
-   Monitor (opencode, Copilot CLI, …): right after the line of step 5, in the same reply, call
-   `wait_for_event` with the longest `timeout_s` the client allows, and keep calling it
+3. **Open the chat:** run `tasks/open-chat.md` steps 2–4. Call `get_state` and, without a connected
+   browser, `goto` with `file: journal.md`; only now read the Inputs. If the preview is still loading or
+   `goto` reports no browser, follow the shared first-connection wait before continuing. Connect this
+   session (roster, event subscription, `read_chat` without arguments). When greeting is due and the
+   chat has saved entries the pick-up sentence of its step 4 replaces the greeting.
+
+   **Language first:** in the shared step 3, on the empty journal, apply `data/chat-language.md` →
+   Language before the frame with `get_state.browser_lang` (language pack first, one write). The roster
+   labels follow the course language. The first greeting (`data/chat-wording.md` → First contact)
+   gives exactly one link — the Dashboard's `next`, on the empty journal "start the course" (`init-course`).
+4. **Terminal:** once connected, use `tasks/open-chat.md` step 5 to say that work goes on in the browser.
+5. **Wait for the browser** — follow `tasks/open-chat.md` step 6. Without push delivery, right after the
+   terminal line, in the same reply, call `wait_for_event` and keep calling it
    (`data/agent-links.md` → Handling Events → Waiting without channels or a Monitor). The task is done here,
    the turn is not: the instructor's clicks and chat messages reach this session only while that call runs.
 

@@ -307,9 +307,12 @@ found in the tandem tests against regressions (and scenario data leaking into th
    - **Claude Code** — clicks arrive immediately through
      [channels](https://code.claude.com/docs/en/channels):
      `claude --dangerously-load-development-channels server:liascript`
-   - **Codex, Gemini CLI, …** — register the same server in their MCP configuration
-     (Codex: raise `tool_timeout_sec`, a confirmation waits for your click). They receive
-     clicks through the `wait_for_event` tool.
+   - **Codex CLI** — `liamcp init` writes `.codex/config.toml` in a fresh project. Register the server
+     there if you already have a project config. Type `start` in Codex. If the browser needs longer to
+     open, follow the link printed in Codex. The same turn waits for the connection and picks up browser
+     messages and clicks through `wait_for_event`.
+   - **Gemini CLI and other MCP clients** — register the same server in their MCP configuration.
+     Without push delivery, they receive clicks through `wait_for_event`.
    - **opencode** — reads `AGENTS.md` but not `.mcp.json`: `liamcp init` (1.8.2 or newer)
      also writes `opencode.json`; with an older `liamcp`, copy
      [`specs/templates/opencode.json`](specs/templates/opencode.json) there. Clicks arrive only while the agent waits in its `wait_for_event` loop; after its turn ends,
@@ -318,6 +321,13 @@ found in the tandem tests against regressions (and scenario data leaking into th
    and greets you in the chat. `:preview` opens `journal.md` in the browser; `:preview materials/03-…/README.md` shows a
    session's material. `:open-chat` opens the browser chat (and the preview, if no browser is
    connected) and greets you there with the next step.
+
+For a **persistent Codex browser chat**, the [DevServer's Codex bridge](https://www.npmjs.com/package/@liascript/mcp#persistent-codex-bridge)
+can start a turn when a browser message arrives after the previous turn ended. For a project with an
+existing `journal.md` and a signed-in Codex CLI, run `liascript-mcp-codex -- --live --open -i journal.md`
+in the course folder and keep the bridge running. `get_state.codex_bridge` reports whether the installed
+DevServer provides it. The bridge owns its own preview and Codex thread. Launch it only when you want
+that persistent setup. Use `start` or `:open-chat` to continue a preview in the current Codex conversation.
 
 What happens in the browser ends up as a prompt for your agent. The agent therefore only runs
 commands from its own command list, confirms every change in the chat, and asks in the
