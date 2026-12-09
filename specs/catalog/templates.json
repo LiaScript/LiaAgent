@@ -212,6 +212,21 @@
       "note": "Rating 4/5: clear README with examples for all four macros and an options table, strong value for music lessons. Pinned to release 0.0.2 (2022), which loads its bundle from jsDelivr; main has a few later commits (undocumented staffwidth option, polyfill for old browsers). Audio playback loads instrument samples from paulrosen.github.io (external, needs internet)."
     },
     {
+      "id": "avr-gcc",
+      "name": "AVR-gcc",
+      "icon": "🔧",
+      "description": "Compiles Arduino sketches (single or multi-file) in the browser with avr-gcc as WebAssembly, marks errors in the code, and flashes the result onto a real board over USB (Uno, Nano, Mega 2560, UNO WiFi Rev2, Circuit Playground Classic; board detected by USB id), with a serial monitor when the sketch uses Serial.",
+      "import": "https://raw.githubusercontent.com/LiaTemplates/AVR-gcc/0.0.2/README.md",
+      "repo": "https://github.com/LiaTemplates/AVR-gcc",
+      "demo": "https://liascript.github.io/course/?https://raw.githubusercontent.com/LiaTemplates/AVR-gcc/0.0.2/README.md",
+      "subjects": ["microcontrollers", "electronics", "programming", "c-plus-plus"],
+      "audiences": ["secondary", "vocational", "higher-education"],
+      "macros": ["@AVR.compile", "@AVR.flash"],
+      "status": "checked",
+      "checked": "2026-12-09",
+      "note": "Rating 4/5: new (release 0.0.2, Dec 2026), clear README with requirements and examples per board and for multi-file sketches; complements AVR8js for real hardware. Compiling needs no server and sends no code away, but the first compile loads about 6 MB from edrys-labs.github.io; the flasher comes pinned from jsDelivr. Flashing needs Chrome, Edge or Opera on a desktop (WebHID for the UNO WiFi Rev2), a board on the learner's computer and on Linux the dialout/uucp group; only compiling was checked here, not flashing. The repository has no LICENSE file. @AVR.run is the internal helper."
+    },
+    {
       "id": "avr8js",
       "name": "AVR8js",
       "icon": "🔌",
