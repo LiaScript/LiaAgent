@@ -1374,6 +1374,26 @@ test("now.mjs prints UTC, the local time with its offset and the age of a chat t
   assert.match(bad.stdout, /Exit code: 2/);
 });
 
+// Debug mode (docs/superpowers/specs/2026-12-11-debug-mode-design.md): the header flag every agent sees through status.mjs.
+test("debug flag: only `debug: true` in the header turns it on; status.mjs shows it", async () => {
+  const { debugFlag, readJournal, loadPacks } = await import("./journal-model.mjs");
+  const empty = readFileSync(new URL("../templates/journal.md", import.meta.url), "utf8");
+  assert.equal(debugFlag(empty), false);
+  const on = empty.replace("language: en", "language: en\ndebug: true");
+  assert.equal(debugFlag(on), true);
+  assert.equal(debugFlag(empty.replace("language: en", "language: en\ndebug: false")), false);
+  assert.equal(debugFlag(empty.replace("language: en", "language: en\nDebug: TRUE")), false);
+  assert.equal(debugFlag(empty.replace("# New course", "debug: true\n\n# New course")), false, "outside the header it does not count");
+  assert.equal(readJournal(on, { packs: loadPacks() }).debug, true);
+  const dir = mkdtempSync(join(tmpdir(), "debug-flag-"));
+  writeFileSync(join(dir, "journal.md"), on);
+  const { status } = await import("./status.mjs");
+  assert.match(status(join(dir, "journal.md")).split("\n")[0], / · debug on$/);
+  writeFileSync(join(dir, "journal.md"), empty);
+  assert.doesNotMatch(status(join(dir, "journal.md")).split("\n")[0], /debug/);
+  rmSync(dir, { recursive: true, force: true });
+});
+
 // Older journals (R11-D2): journals created before the template change of fe18ee1 still show {{…}}
 // skeletons in unfilled sections and the report heading "Validation Report". migrate-journal.mjs moves
 // them to the current layout (representation only); the validator points there instead of blocking.

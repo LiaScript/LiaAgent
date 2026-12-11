@@ -44,7 +44,7 @@ export function status(journalFile) {
   const { data, changes, journal } = deriveForJournal(journalFile, base);
   const out = [];
   const yesNo = value => value ? "yes" : "no";
-  out.push(`language ${journal.language} · track ${journal.track}${journal.trackMode ? ` (${journal.trackMode})` : ""} · unit word "${journal.terminology ?? "unit"}" · delivery ${journal.delivery ?? "–"} · published ${yesNo(journal.published)}`);
+  out.push(`language ${journal.language} · track ${journal.track}${journal.trackMode ? ` (${journal.trackMode})` : ""} · unit word "${journal.terminology ?? "unit"}" · delivery ${journal.delivery ?? "–"} · published ${yesNo(journal.published)}${journal.debug ? " · debug on" : ""}`);
   if (data.title || data.context) out.push(`course: ${[data.title, data.context].filter(Boolean).join(" – ")}`);
 
   const states = new Map(journal.units.map(unit => [unit.n, unitState(unit).state]));

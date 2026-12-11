@@ -101,6 +101,11 @@ export function headerOf(markdown) {
   return end < 0 ? "" : text.slice(4, end);
 }
 
+// Debug mode (data/debug-mode.md): on only with a line `debug: true` inside the header comment.
+export function debugFlag(source) {
+  return /^\s*debug:\s*true\s*$/m.test(headerOf(source));
+}
+
 export function readJournal(source, { projectDir = ".", packs = loadPacks() } = {}) {
   const language = (source.match(/^language:\s*(\w+)/m)?.[1] ?? "en").slice(0, 2).toLowerCase();
   const pack = packs.find(item => String(item.language ?? "").slice(0, 2).toLowerCase() === language);
@@ -165,7 +170,7 @@ export function readJournal(source, { projectDir = ".", packs = loadPacks() } = 
   const unitsInOutline = outlineUnits(section("Outline"), [englishTerms, terms, ...packs.map(item => item.terms ?? {})].map(item => item.outlineSlides));
   const validationSummary = section("Validation").split(/^### Latest Validation Summary[^\n]*\n/m)[1]?.split(/^#{1,3} /m)[0] ?? "";
   return {
-    language, terms, pack, headings, terminology, delivery, hasAgenda: agenda.length > 0, units: list, projectDir,
+    language, terms, pack, headings, terminology, delivery, hasAgenda: agenda.length > 0, units: list, projectDir, debug: debugFlag(source),
     track, convertMode, designScope, trackMode, source: source_, later, personasSuffix, visualTheme,
     unitsPlanned: Number.isInteger(unitsPlanned) && unitsPlanned > 0 ? unitsPlanned : null, unitsInOutline: later.includes("Outline") ? null : unitsInOutline,
     filled: Object.fromEntries(["Course Context", "Outline", "Didactics", "Agenda", "Visual Identity"].map(key => [key, filled(key)])),
