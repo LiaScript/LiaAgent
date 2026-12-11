@@ -32,7 +32,7 @@ Ein Stub ohne Abschluss ist selbst ein Befund: `debug-harvest.mjs` markiert ihn 
 | Qualität | `quality.self` 1–5 mit `reason`, `quality.checks` (validate_journal, check_material: pass/fail/not-run), `instructor` (questions, info_missing, forms) | Agent |
 | Außensicht | `rating.value` good / bad / unclear / none | Lehrkraft |
 | Lektion | `lesson`, `spec_suggestion` {file, change} | Agent |
-| Verbrauch | `usage`: messages, input, cache_read, cache_write, output, cost_usd, tool_calls, tool_errors, compactions, models | `debug-harvest.mjs` |
+| Verbrauch | `usage`: messages, input, cache_read, cache_write, output, cost_usd, tool_calls, tool_errors, compactions, models; aus Claude-Code-Protokollen zusätzlich `active_s` (Fensterzeit ohne das Warten auf die Lehrkraft: vom Zugende bis zur nächsten Zeile), `waits`, `reads_observed` (die gesehenen Read-Aufrufe mit Ergebnisgröße, gegen die eigene `reads`-Liste des Agenten) und `read_bytes_observed` | `debug-harvest.mjs` |
 
 Freitexte höchstens 300 Zeichen; nie Kursinhalt, nie Worte der Lehrkraft, nie Produktnamen.
 
@@ -87,4 +87,9 @@ einem wiederkehrenden Tag mit Fundstelle wird eine Hypothese nach `evals/experim
   Entwurfsvorlage spart davon wenig: der Entwurf kostet etwa 0,04 $, der Rest sind die Aufrufe selbst.
 - `usage` zählt eine Modellantwort, wenn eine ihrer Zeilen in `[started, finished]` liegt; die Antwort, die `start` aufrief,
   gehört damit zum Task. Der Preis stimmte im Messlauf exakt mit einer unabhängigen Auswertung desselben Protokolls überein.
+- `duration_s` ist Wanduhrzeit und enthält das Nachdenken der Lehrkraft über einem Formular; für Dauer-Vergleiche `usage.active_s`
+  nehmen (die Auswertung zeigt es als „active“). `reads` ist Selbstauskunft des Agenten; `reads_observed` ist, was das Protokoll
+  sah, ab dem `start`-Aufruf (deshalb beginnt der Record vor dem Lesen der Taskdatei) – die Auswertung nimmt die
+  beobachtete Lesemenge, wenn sie da ist. Warten heißt: Zugende oder ein Chat-Formular bzw. eine Terminalfrage bis zur
+  Antwort. Beides liefert nur der Claude-Code-Adapter.
 - `start` und `open-chat` bekommen einen Record (der Sitzungsstart kostet etwa 1 $), aber kein Bewertungsformular.

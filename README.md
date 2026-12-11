@@ -380,7 +380,7 @@ the rule sheet `specs/data/debug-mode.md` is read only then). `debug/` is git-ig
 
 ```bash
 node specs/dashboard/debug-record.mjs start --agent teaching --task quick-fix   # the agents call these themselves
-node specs/dashboard/debug-harvest.mjs <project> …   # exact tokens and cost from the local Claude Code / Codex logs
+node specs/dashboard/debug-harvest.mjs <project> …   # exact tokens, cost, active time and observed reads from the local Claude Code / Codex logs
 node specs/dashboard/debug-summary.mjs <project> …   # one table (and --json) across many projects
 ```
 

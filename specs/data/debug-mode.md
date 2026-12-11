@@ -8,7 +8,7 @@ of this applies.
 
 ## Start
 
-Right after reading the task file, before any other step (`start`, `open-chat`: after their browser-first calls):
+As the command's first step, before reading its task file (`start`, `open-chat`: after their browser-first calls):
 `node specs/dashboard/debug-record.mjs start --agent <teaching|artist|learner|development> --task <command without colon> [--params <json>] [--origin chat|terminal]`
 — `--origin chat` when the command came as a browser event; `--harness opencode|vibe|cline` when you know you run
 in one of these (Claude Code and Codex are detected). Note the printed id. A sub-procedure that a task

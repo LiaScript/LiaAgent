@@ -1518,7 +1518,7 @@ test("debug-harvest: Claude Code transcript → usage with dedup, window edges, 
       assert.deepEqual(result.updated, [join(dir, a.file)]);
       const record = JSON.parse(readFileSync(join(dir, a.file), "utf8"));
       assert.match(record.usage.harvested_at, /^2026-12-11T10:00:00Z$/);
-      assert.deepEqual({ ...record.usage, harvested_at: undefined }, { source: "claude-code-transcript", messages: 2, input: 15, cache_read: 6000, cache_write: 1000, output: 300, cost_usd: 0.0141, tool_calls: 2, tool_errors: 1, compactions: 1, models: ["claude-opus-5-5"], harvested_at: undefined }, "one usage per message id although the response is written as four lines; tool calls counted across them, the streamed duplicate of toolu_1 once");
+      assert.deepEqual({ ...record.usage, harvested_at: undefined }, { source: "claude-code-transcript", messages: 4, input: 15, cache_read: 6000, cache_write: 1000, output: 300, cost_usd: 0.0141, tool_calls: 3, tool_errors: 1, compactions: 1, models: ["claude-opus-5-5"], active_s: 112, waits: 2, reads_observed: [{ file: "journal.md", bytes: 11, times: 1 }], read_bytes_observed: 11, harvested_at: undefined }, "one usage per message id although the response is written as four lines; tool calls counted across them, the streamed duplicate of toolu_1 once; the 60 s after the turn end and the 20 s a chat form waited for its answer are waiting, not active; the Read is observed with its result size and a path relative to the project");
       // 0.0141 = round4((15*4 + 600*8 + 400*5 + 6000*0.2 + 300*20) / 1e6) = round4(14060 / 1e6)
       const again = await harvest([dir], { home, now: new Date("2026-12-11T10:01:00Z") });
       assert.deepEqual(again.updated, [], "a record with usage is not harvested twice");
@@ -1528,7 +1528,7 @@ test("debug-harvest: Claude Code transcript → usage with dedup, window edges, 
       const cli = spawnSync(process.execPath, [script, dir, "--home", home], { encoding: "utf8", env: { ...process.env, LIAAGENT_NOW: "2026-12-11T10:02:00Z" } });
       assert.equal(cli.status, 0, cli.stderr);
       assert.match(cli.stdout, /^updated 1 · abandoned 0 · unsupported 0 · skipped 0$/m);
-      assert.match(cli.stdout, new RegExp(`${b.file.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}: claude-code-transcript, 2 messages, 0\\.0141 USD`));
+      assert.match(cli.stdout, new RegExp(`${b.file.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}: claude-code-transcript, 4 messages, 0\\.0141 USD`));
     } finally { rmSync(home, { recursive: true, force: true }); }
   });
 });
@@ -1591,12 +1591,14 @@ test("debug-summary: per task, struggles, ratings and outliers across two projec
   assert.deepEqual(quickFix.ratings, { good: 0, bad: 0, unclear: 0, none: 3 });
   const outline = summary.byTask.find(item => item.task === "create-outline");
   assert.deepEqual([outline.runs, outline.ratings.good, outline.cost_usd.per_done], [1, 1, 1.5]);
+  assert.deepEqual([outline.active_s.median, outline.read_bytes.median, quickFix.active_s.median], [60, 50000, null], "active time and observed reads come from usage when the harvest has them");
   assert.deepEqual(summary.tags[0], { tag: "spec-unclear", n: 2, where: "tasks/quick-fix.md step 4", tasks: ["teaching/quick-fix"] });
   assert.equal(summary.outliers.length, 1);
   assert.match(summary.outliers[0].file, /quick-fix_a003\.json$/);
   assert.match(summary.outliers[0].why, /duration 1200 s > 2 × median 300 s/);
   const markdown = renderMarkdown({ ...summary, skipped: loaded.skipped });
   assert.match(markdown, /^\| teaching \| quick-fix \| 3 \| 2 \|/m);
+  assert.match(markdown, /\| teaching \| create-outline \|.*\| 480 s \/ 480 s · active 60 s \|/);
   assert.match(markdown, /^## Struggles/m);
   assert.match(markdown, /^## Outliers/m);
   assert.match(markdown, /^skipped: 2 \(/m);

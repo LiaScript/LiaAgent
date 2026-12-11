@@ -66,9 +66,10 @@ export function summarize(items) {
     return {
       agent, task, runs: records.length, done, done_rate: round(done / records.length),
       duration_s: { median: medianDuration, p95: p95(durations) },
+      active_s: { median: median(records.map(record => record.usage?.active_s)) },
       cost_usd: { per_run: priced.length ? round(sum(priced) / priced.length) : null, per_done: priced.length && done ? round(sum(priced) / done) : null },
       tokens: { per_run: priced.length || records.some(record => record.usage) ? round(sum(records.map(record => tokensOf(record.usage))) / records.filter(record => record.usage).length, 0) : null },
-      read_bytes: { median: median(records.map(record => record.read_bytes_total)) },
+      read_bytes: { median: median(records.map(record => record.usage?.read_bytes_observed ?? record.read_bytes_total)) },
       needed_no_rate: reads.length ? round(reads.filter(read => read.needed === "no").length / reads.length) : null,
       top_tags: tagTable(list).slice(0, 3).map(({ tag, n, where }) => ({ tag, n, where })),
       ratings
@@ -82,7 +83,7 @@ export function renderMarkdown(summary) {
   const lines = [`# Debug summary`, "", `${summary.total} record${summary.total === 1 ? "" : "s"} · abandoned ${summary.abandoned}`, "", "## Per task", "",
     "| agent | task | runs | done | done rate | duration median / P95 | cost per run / per done (USD) | tokens per run | read kB median | needed: no | 👍 / 👎 / ❓ | top struggles |",
     "|---|---|---|---|---|---|---|---|---|---|---|---|"];
-  for (const row of summary.byTask) lines.push(`| ${row.agent} | ${row.task} | ${row.runs} | ${row.done} | ${show(row.done_rate)} | ${show(row.duration_s.median, " s")} / ${show(row.duration_s.p95, " s")} | ${show(row.cost_usd.per_run)} / ${show(row.cost_usd.per_done)} | ${show(row.tokens.per_run)} | ${row.read_bytes.median === null ? "–" : Math.round(row.read_bytes.median / 1000)} | ${show(row.needed_no_rate)} | ${row.ratings.good} / ${row.ratings.bad} / ${row.ratings.unclear} | ${row.top_tags.map(item => `${item.tag} ×${item.n}`).join(", ") || "–"} |`);
+  for (const row of summary.byTask) lines.push(`| ${row.agent} | ${row.task} | ${row.runs} | ${row.done} | ${show(row.done_rate)} | ${show(row.duration_s.median, " s")} / ${show(row.duration_s.p95, " s")}${row.active_s.median === null ? "" : ` · active ${row.active_s.median} s`} | ${show(row.cost_usd.per_run)} / ${show(row.cost_usd.per_done)} | ${show(row.tokens.per_run)} | ${row.read_bytes.median === null ? "–" : Math.round(row.read_bytes.median / 1000)} | ${show(row.needed_no_rate)} | ${row.ratings.good} / ${row.ratings.bad} / ${row.ratings.unclear} | ${row.top_tags.map(item => `${item.tag} ×${item.n}`).join(", ") || "–"} |`);
   lines.push("", "## Struggles", "", "| tag | n | most often at | tasks |", "|---|---|---|---|");
   for (const tag of summary.tags) lines.push(`| ${tag.tag} | ${tag.n} | ${tag.where} | ${tag.tasks.join(", ")} |`);
   if (!summary.tags.length) lines.push("| – | 0 | | |");
