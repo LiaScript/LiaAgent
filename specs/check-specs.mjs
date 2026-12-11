@@ -988,6 +988,18 @@ test("debug mode: one line in every agent, the sheet only when status.mjs says d
   assert.ok(built.includes("`data/debug-mode.md` once per session"), "CLAUDE.md carries the debug line – run python specs/build.py");
 });
 
+test("debug mode: debug/ stays out of every repository and the developer docs name the tools", () => {
+  assert.match(readFileSync(join(specs, "..", ".gitignore"), "utf8"), /^debug\/$/m, "the repository ignores debug/");
+  assert.ok((read("tasks/create-project.md").match(/`debug\/`/g) ?? []).length >= 2, "create-project proposes debug/ next to .cache/ in both branches");
+  const readme = readFileSync(join(specs, "..", "README.md"), "utf8");
+  assert.match(readme, /^## Debug Mode/m);
+  for (const needle of ["debug: true", "debug-record.mjs", "debug-harvest.mjs", "debug-summary.mjs", "docs/debug-mode.md"]) assert.ok(readme.includes(needle), `README lacks ${needle}`);
+  assert.match(readme, /^debug\/ /m, "project structure names debug/");
+  const docs = readFileSync(join(specs, "..", "docs", "debug-mode.md"), "utf8");
+  for (const tag of JSON.parse(read("dashboard/debug-schema.json")).$defs.tag.enum) assert.ok(docs.includes(`\`${tag}\``), `docs/debug-mode.md lacks the tag ${tag}`);
+  assert.match(docs, /evals\/experiments\/TEMPLATE\.md/);
+});
+
 test("the fixed start reading stays within its budget (T5-111)", () => {
   // 64 kB, not 60 kB: the split core (≈16 kB) plus the four rule sheets read at start (≈44 kB) leave no headroom at 60 kB.
   for (const agent of ["teaching", "artist", "learner", "development"]) {

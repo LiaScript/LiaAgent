@@ -370,6 +370,24 @@ Details: [`specs/data/skills.md`](specs/data/skills.md).
 
 ---
 
+## Debug Mode (for developers)
+
+Put `debug: true` into the header comment of `journal.md` (next to `language:`) and every command of every
+agent leaves one JSON record in `debug/`: outcome, measured duration, files read and whether they were needed,
+struggles with a fixed tag vocabulary, a self-grade, a one-sentence lesson, and the instructor's one-click
+rating from the preview chat. Without the line nothing of it runs or is read (`status.mjs` reports `debug on`,
+the rule sheet `specs/data/debug-mode.md` is read only then). `debug/` is git-ignored and never published.
+
+```bash
+node specs/dashboard/debug-record.mjs start --agent teaching --task quick-fix   # the agents call these themselves
+node specs/dashboard/debug-harvest.mjs <project> …   # exact tokens and cost from the local Claude Code / Codex logs
+node specs/dashboard/debug-summary.mjs <project> …   # one table (and --json) across many projects
+```
+
+Record schema: `specs/dashboard/debug-schema.json`; tags, workflow and limits: [`docs/debug-mode.md`](docs/debug-mode.md).
+
+---
+
 ## Commands Reference
 
 ### Teaching-Agent 🎓
@@ -454,6 +472,7 @@ materials/             ← generated LiaScript course materials (multi-file mode
 lia-templates/         ← own templates in development, one folder per template
 templates.local.json   ← project template list (found / own entries; never overwritten by updates)
 assets/                ← generated visual assets & prompts (single-file mode; nested per session under materials/ in multi-file mode)
+debug/                 ← debug mode only: one JSON record per command run (git-ignored, docs/debug-mode.md)
 
 CLAUDE.md              ← generated: Claude Code config
 .github/copilot-instructions.md  ← generated: Copilot config

@@ -1609,6 +1609,14 @@ test("debug-summary: per task, struggles, ratings and outliers across two projec
   rmSync(out, { recursive: true, force: true });
 });
 
+// Debug mode: the records in debug/ never reach a published page – the allow-list of publish-page.mjs lets only
+// README.md, assets/ and .gitignore through.
+test("publish-page allow-list keeps debug/ (and every other folder) out of the published page", async () => {
+  const { allowList } = await import("./publish-page.mjs");
+  assert.deepEqual(allowList, ["/*", "!/README.md", "!/assets", "!/.gitignore"]);
+  assert.ok(!allowList.some(rule => /debug/.test(rule)), "debug/ is covered by /* and never allowed through");
+});
+
 // Older journals (R11-D2): journals created before the template change of fe18ee1 still show {{…}}
 // skeletons in unfilled sections and the report heading "Validation Report". migrate-journal.mjs moves
 // them to the current layout (representation only); the validator points there instead of blocking.
