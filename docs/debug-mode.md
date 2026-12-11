@@ -93,3 +93,10 @@ einem wiederkehrenden Tag mit Fundstelle wird eine Hypothese nach `evals/experim
   beobachtete Lesemenge, wenn sie da ist. Warten heißt: Zugende oder ein Chat-Formular bzw. eine Terminalfrage bis zur
   Antwort. Beides liefert nur der Claude-Code-Adapter.
 - `start` und `open-chat` bekommen einen Record (der Sitzungsstart kostet etwa 1 $), aber kein Bewertungsformular.
+- Claude-Code-Hooks als Quelle (Plan-Option C) wurden am 11.12.2026 in einem Spike geprüft: Hooks aus `.claude/settings.json`
+  feuern ohne Modellaufruf und bringen `transcript_path`, Modell und Werkzeugzeiten; eine Monitor-Meldung (so kommen geklickte
+  Browser-Befehle an) erscheint als UserPromptSubmit mit dem Ereignis. Sie könnten `start` und die exakten Zahlen übernehmen,
+  nicht aber das Taskende erkennen: Stop ist das Zugende, nach einer Rückfrage schlösse der Record zu früh. Selbstbericht und
+  `finish` blieben beim Modell, der Gewinn wären zwei von drei Zusatzaufrufen – nur unter Claude Code, mit Hook-Einträgen in
+  jedem Kursordner und einer Hook-Warnung im Vertrauensdialog. Deshalb vorerst nicht umgesetzt; der Regelblatt-Weg gilt
+  für alle Harnesse gleich.
