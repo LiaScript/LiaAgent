@@ -3,7 +3,7 @@
 // the dated line under "Changed after the check", the outcome suffix "– {n} point(s) changed since – short
 // re-check open", "usable with learners now" with that limit, Done ❌ in the technical table, the short
 // re-check as recommended action and – on a light track with one unit – the course summary. With
-// --rechecked the mini-check was the short re-check: only the dated line, ending "· re-checked: {how}".
+// --rechecked the mini-check was the short re-check: only the dated line, ending "· re-checked" (the check text stands once).
 //
 // Run from the course project root:
 //   node specs/dashboard/record-change.mjs <unit> --page "<page title>" --change "<what changed>" --checked "<how it was checked>" [--rechecked] [--date <date>]
@@ -38,7 +38,7 @@ export function recordChange(source, { unit, page, change, checked, rechecked = 
 
   // 1. The dated line under "Changed after the check".
   const changedLabel = terms.changedAfterCheck ?? englishTerms.changedAfterCheck;
-  const dated = `- ${date} · ${page} · ${change} · ${checked}${rechecked ? ` · ${terms.recheckDone ?? englishTerms.recheckDone}: ${checked}` : ""}`;
+  const dated = `- ${date} · ${page} · ${change} · ${checked}${rechecked ? ` · ${terms.recheckDone ?? englishTerms.recheckDone}` : ""}`;
   let block = inReport(line => line.startsWith(`**${changedLabel}:**`));
   if (block < 0) {
     // After the "What works" list (the first label-only line), before the next label ("Still missing") or the
@@ -68,7 +68,7 @@ export function recordChange(source, { unit, page, change, checked, rechecked = 
       // The list right below the label: blank lines before it, then "- " lines; anything else ends it.
       let n = 0, i = label + 1;
       while (i < end && !lines[i].trim()) i++;
-      for (; i < end && lines[i].startsWith("- "); i++) if (!lines[i].includes(`${terms.recheckDone ?? englishTerms.recheckDone}:`)) n++;
+      for (; i < end && lines[i].startsWith("- "); i++) if (!new RegExp(`·\\s*${(terms.recheckDone ?? englishTerms.recheckDone).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(lines[i])) n++;
       return n;
     })();
     const suffix = plural(fill(terms.recheckShort ?? englishTerms.recheckShort, { n: count }), count);

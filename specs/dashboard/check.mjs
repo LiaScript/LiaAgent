@@ -4828,7 +4828,8 @@ test("record-change: dated line, outcome suffix, usable, Done ❌, recommended a
   assert.equal((twice.match(/kurze Nachprüfung offen/g) ?? []).length, (once.match(/kurze Nachprüfung offen/g) ?? []).length, "no second suffix");
   // The mini-check was the re-check: only the dated line.
   const rechecked = recordChange(mini, { ...base, rechecked: true }).text;
-  assert.match(rechecked, /· Quelltext geprüft · nachgeprüft: Quelltext geprüft/);
+  assert.match(rechecked, /· Quelltext geprüft · nachgeprüft$/m, "re-checked without repeating the check text");
+  assert.doesNotMatch(rechecked, /nachgeprüft: Quelltext/);
   assert.match(rechecked, /\*\*Ergebnis:\*\* bestanden \(12\.11\.2026\)\n/);
 });
 
