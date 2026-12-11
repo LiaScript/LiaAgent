@@ -1565,6 +1565,50 @@ test("debug-harvest: Codex sessions by cwd; an unfinished stub older than 2 h �
   });
 });
 
+// debug-summary.mjs: many projects' records condensed to one table (the input of the later analysis agent).
+test("debug-summary: per task, struggles, ratings and outliers across two projects; broken or foreign records are skipped", async () => {
+  const { loadRecords, summarize, renderMarkdown } = await import("./debug-summary.mjs");
+  const p1 = join(debugFixtures, "records", "p1"), p2 = join(debugFixtures, "records", "p2");
+  const loaded = loadRecords([p1, p2]);
+  assert.equal(loaded.records.length, 4);
+  assert.equal(loaded.skipped.length, 2);
+  assert.match(loaded.skipped.map(item => item.why).join("\n"), /not valid JSON/);
+  assert.match(loaded.skipped.map(item => item.why).join("\n"), /liaagent-debug\/0/);
+  const summary = summarize(loaded.records);
+  assert.equal(summary.total, 4);
+  assert.equal(summary.abandoned, 0);
+  const quickFix = summary.byTask.find(item => item.agent === "teaching" && item.task === "quick-fix");
+  assert.deepEqual([quickFix.runs, quickFix.done, quickFix.done_rate], [3, 2, 0.67]);
+  assert.deepEqual(quickFix.duration_s, { median: 300, p95: 1200 });
+  assert.deepEqual(quickFix.cost_usd, { per_run: 2, per_done: 3 }, "6.0 USD over 3 runs, per successful run 6.0 / 2");
+  assert.equal(quickFix.tokens.per_run, 53800);
+  assert.equal(quickFix.read_bytes.median, 13000);
+  assert.equal(quickFix.needed_no_rate, 0.5, "3 of the 6 files read were not needed");
+  assert.deepEqual(quickFix.top_tags[0], { tag: "spec-unclear", n: 2, where: "tasks/quick-fix.md step 4" });
+  assert.deepEqual(quickFix.ratings, { good: 0, bad: 0, unclear: 0, none: 3 });
+  const outline = summary.byTask.find(item => item.task === "create-outline");
+  assert.deepEqual([outline.runs, outline.ratings.good, outline.cost_usd.per_done], [1, 1, 1.5]);
+  assert.deepEqual(summary.tags[0], { tag: "spec-unclear", n: 2, where: "tasks/quick-fix.md step 4", tasks: ["teaching/quick-fix"] });
+  assert.equal(summary.outliers.length, 1);
+  assert.match(summary.outliers[0].file, /quick-fix_a003\.json$/);
+  assert.match(summary.outliers[0].why, /duration 1200 s > 2 × median 300 s/);
+  const markdown = renderMarkdown({ ...summary, skipped: loaded.skipped });
+  assert.match(markdown, /^\| teaching \| quick-fix \| 3 \| 2 \|/m);
+  assert.match(markdown, /^## Struggles/m);
+  assert.match(markdown, /^## Outliers/m);
+  assert.match(markdown, /^skipped: 2 \(/m);
+  const script = fileURLToPath(new URL("./debug-summary.mjs", import.meta.url));
+  const out = mkdtempSync(join(tmpdir(), "debug-summary-"));
+  const cli = spawnSync(process.execPath, [script, p1, p2, "--json", join(out, "s.json"), "--md", join(out, "s.md")], { encoding: "utf8" });
+  assert.equal(cli.status, 0, cli.stderr);
+  assert.equal(JSON.parse(readFileSync(join(out, "s.json"), "utf8")).total, 4);
+  assert.match(readFileSync(join(out, "s.md"), "utf8"), /\| teaching \| quick-fix \| 3 \| 2 \|/);
+  const since = spawnSync(process.execPath, [script, p1, p2, "--since", "2026-12-11T00:00:00Z"], { encoding: "utf8" });
+  assert.equal(since.status, 0, since.stderr);
+  assert.doesNotMatch(since.stdout, /create-outline/, "--since leaves out the older project's run");
+  rmSync(out, { recursive: true, force: true });
+});
+
 // Older journals (R11-D2): journals created before the template change of fe18ee1 still show {{…}}
 // skeletons in unfilled sections and the report heading "Validation Report". migrate-journal.mjs moves
 // them to the current layout (representation only); the validator points there instead of blocking.

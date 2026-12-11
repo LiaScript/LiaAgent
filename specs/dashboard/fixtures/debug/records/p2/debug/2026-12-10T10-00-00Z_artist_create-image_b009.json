@@ -1,0 +1,67 @@
+{
+  "schema": "liaagent-debug/0",
+  "id": "b009",
+  "parent": null,
+  "project": {
+    "path": "/tmp/p2",
+    "name": "Bienen",
+    "language": "de",
+    "track": "mini"
+  },
+  "agent": "artist",
+  "task": "create-image",
+  "params": {},
+  "origin": "chat",
+  "harness": "claude-code",
+  "model": null,
+  "started": "2026-12-10T10:00:00Z",
+  "finished": "2026-12-10T10:01:00Z",
+  "duration_s": 60,
+  "abandoned": false,
+  "outcome": "done",
+  "outcome_note": null,
+  "steps": {
+    "planned": 4,
+    "done": 4,
+    "loops": 0,
+    "cap_hit": false
+  },
+  "writes": {
+    "scripts": 1,
+    "by_hand": 0
+  },
+  "reads": [
+    {
+      "file": "specs/tasks/quick-fix.md",
+      "needed": "yes",
+      "bytes": 9000
+    },
+    {
+      "file": "specs/data/chat-dialog.md",
+      "needed": "no",
+      "bytes": 4000
+    }
+  ],
+  "read_bytes_total": 13000,
+  "instructor": {
+    "questions": 1,
+    "info_missing": 0,
+    "forms": 1
+  },
+  "struggles": [],
+  "quality": {
+    "self": 4,
+    "reason": "ok",
+    "checks": {
+      "validate_journal": "pass",
+      "check_material": "not-run"
+    }
+  },
+  "rating": {
+    "value": "none",
+    "at": null
+  },
+  "lesson": "shorter",
+  "spec_suggestion": null,
+  "usage": null
+}

@@ -1,0 +1,82 @@
+{
+  "schema": "liaagent-debug/1",
+  "id": "b001",
+  "parent": null,
+  "project": {
+    "path": "/tmp/p2",
+    "name": "Bienen",
+    "language": "en",
+    "track": "mini"
+  },
+  "agent": "teaching",
+  "task": "create-outline",
+  "params": {},
+  "origin": "chat",
+  "harness": "claude-code",
+  "model": null,
+  "started": "2026-12-10T09:00:00Z",
+  "finished": "2026-12-10T09:08:00Z",
+  "duration_s": 480,
+  "abandoned": false,
+  "outcome": "done",
+  "outcome_note": null,
+  "steps": {
+    "planned": 4,
+    "done": 4,
+    "loops": 0,
+    "cap_hit": false
+  },
+  "writes": {
+    "scripts": 1,
+    "by_hand": 0
+  },
+  "reads": [
+    {
+      "file": "specs/tasks/quick-fix.md",
+      "needed": "yes",
+      "bytes": 9000
+    },
+    {
+      "file": "specs/data/chat-dialog.md",
+      "needed": "no",
+      "bytes": 4000
+    }
+  ],
+  "read_bytes_total": 13000,
+  "instructor": {
+    "questions": 1,
+    "info_missing": 0,
+    "forms": 1
+  },
+  "struggles": [],
+  "quality": {
+    "self": 4,
+    "reason": "ok",
+    "checks": {
+      "validate_journal": "pass",
+      "check_material": "not-run"
+    }
+  },
+  "rating": {
+    "value": "good",
+    "at": null
+  },
+  "lesson": "shorter",
+  "spec_suggestion": null,
+  "usage": {
+    "source": "claude-code-transcript",
+    "messages": 5,
+    "input": 1000,
+    "cache_read": 50000,
+    "cache_write": 2000,
+    "output": 800,
+    "cost_usd": 1.5,
+    "tool_calls": 6,
+    "tool_errors": 0,
+    "compactions": 0,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "harvested_at": "2026-12-11T12:00:00Z"
+  }
+}
