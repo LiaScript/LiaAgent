@@ -80,5 +80,11 @@ einem wiederkehrenden Tag mit Fundstelle wird eine Hypothese nach `evals/experim
 - Selbstnote, Hänger und Lektion sind Selbstauskunft; die Außensicht ist das Urteil der Lehrkraft und die
   Prüfskripte.
 - Keine Rotation der Berichte; `--since` grenzt die Auswertung ein.
-- Mehrkosten des Debug-Modus je Task: zwei Skriptaufrufe, ein Entwurf, ein Formular (Messwert: siehe README,
-  nach dem Messlauf).
+- Mehrkosten des Debug-Modus je Befehl (gemessen 11.12.2026, `:quick-fix` eines Tippfehlers im Browser-Chat, Claude Code
+  mit `claude-opus-5-5`, drei Läufe): Task 0,94 $ ohne gegen 1,15–1,16 $ mit Debug, also etwa +0,22 $; der Sitzungsstart
+  0,97 $ gegen 1,03–1,06 $. Das sind rund drei zusätzliche Modellaufrufe je Befehl (Record-Start, Entwurf + Abschluss,
+  Bewertung) – ein fester Betrag, dessen Anteil mit längeren Tasks sinkt (15 % dieses Zwei-Dollar-Laufs). Eine kürzere
+  Entwurfsvorlage spart davon wenig: der Entwurf kostet etwa 0,04 $, der Rest sind die Aufrufe selbst.
+- `usage` zählt eine Modellantwort, wenn eine ihrer Zeilen in `[started, finished]` liegt; die Antwort, die `start` aufrief,
+  gehört damit zum Task. Der Preis stimmte im Messlauf exakt mit einer unabhängigen Auswertung desselben Protokolls überein.
+- `start` und `open-chat` bekommen einen Record (der Sitzungsstart kostet etwa 1 $), aber kein Bewertungsformular.

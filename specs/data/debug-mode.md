@@ -8,7 +8,7 @@ of this applies.
 
 ## Start
 
-Right after reading the task file, before any other step:
+Right after reading the task file, before any other step (`start`, `open-chat`: after their browser-first calls):
 `node specs/dashboard/debug-record.mjs start --agent <teaching|artist|learner|development> --task <command without colon> [--params <json>] [--origin chat|terminal]`
 — `--origin chat` when the command came as a browser event; `--harness opencode|vibe|cline` when you know you run
 in one of these (Claude Code and Codex are detected). Note the printed id. A sub-procedure that a task
@@ -47,11 +47,11 @@ open warnings. A cancelled or broken-off command: `node specs/dashboard/debug-re
 
 ## Rating form
 
-Only with the MCP gate open, after the closing message and its links: one `chat` with `wait: false`, the
-question "Was this step's result usable?" and
+Only with the MCP gate open, never after `start` or `open-chat`: in the same turn as the closing message
+and its links (no step of its own), one `chat` with `wait: false`, the question "Was this step's result usable?" and
 `"inputs": [{"id": "debug-rating-<id>", "type": "buttons", "options": ["👍 usable", "👎 not usable", "❓ unclear"]}]`
 – question and options in the course language, after `data/chat-dialog.md` → Forms; the record id in the form
-id tells two open forms apart. Its `answer` event: `node specs/dashboard/debug-record.mjs rate <id> --value good|bad|unclear`. No answer means nothing; never ask
+id tells two open forms apart. Its `answer` event: only `node specs/dashboard/debug-record.mjs rate <id> --value good|bad|unclear`, no chat reply. No answer means nothing; never ask
 again. The form changes no turn rule and no waiting loop.
 
 ## Never

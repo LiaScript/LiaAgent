@@ -384,6 +384,13 @@ node specs/dashboard/debug-harvest.mjs <project> …   # exact tokens and cost f
 node specs/dashboard/debug-summary.mjs <project> …   # one table (and --json) across many projects
 ```
 
+Measured overhead (2026-12-11, `:quick-fix` of a typo in the browser chat, Claude Code with `claude-opus-5-5`, three runs):
+the task cost 0.94 USD without and 1.15–1.16 USD with debug mode, about +0.22 USD; the session start 0.97 against
+1.03–1.06 USD. That is about three extra model calls per command (record start, draft plus finish, the rating) – a
+fixed amount, so the share shrinks with longer tasks (15 % of this two-dollar run). The record's `usage` counts a
+model response when any of its lines falls into `[started, finished]`, so the response that called `start` belongs
+to the task; the whole-run price of the harvest matched an independent reading of the same transcript exactly.
+
 Record schema: `specs/dashboard/debug-schema.json`; tags, workflow and limits: [`docs/debug-mode.md`](docs/debug-mode.md).
 
 ---
