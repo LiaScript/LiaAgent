@@ -333,13 +333,14 @@ agent_links:
   rules:
     - "MCP gate: only when the `liascript` tools `get_state`, `goto`, `set_agent`, `read_chat` and `chat` are available (some agents list them as `liascript_<tool>`) and none of them was refused, handle `command` events and offer next steps as `agent:` links in the preview chat — after typed and clicked commands alike. Without them, stay in the terminal. Available is not yet connected: `tasks/open-chat.md` connects this session, and a refused call follows its Blocked calls."
     - "Start order when the gate is open, before anything else — `start` runs it in the order of `tasks/start.md` (browser first): (1) `get_state`, (2) run `node specs/dashboard/status.mjs` and read `## Course Context` of `journal.md` by the line range it names, with the file-reading tool (a few seconds — the labels, the first reply and its one action need them); read the rest of `journal.md` by its line ranges when a task needs it (`find.mjs`, `read_section`), (3) `set_agent` for all four agents with labels in that language (`data/agent-links.md` → Agent Roster), (4) subscribe to browser events — only if they do not already arrive as `<channel>` tags in this session: Monitor on `curl -sN <get_state.events>` with the longest timeout, restarted when it expires (not after about an hour without events: `data/agent-links.md` → Idle watch), never two at once; without `<channel>` tags or a Monitor tool (Codex CLI, opencode, Mistral Vibe, …): `wait_for_event` in a loop, called again in the same turn after every answer and every `{timeout: true}` — there a finished task or an open form never ends the turn while the browser is connected (`data/agent-links.md` → Handling Events → Waiting without channels or a Monitor), (5) `read_chat` without arguments: an open message gets a status line at once and its answer next, every saved entry and its event answered once (matched by chat id and entry number), then pick up the chat as `data/chat-memory.md` says. Say in the terminal that the work goes on in the browser only after (3)–(5) worked; a refused call: `tasks/open-chat.md` → Blocked calls. Then detect skills."
-    - "Keep the preview chat responsive: read files with the agent's file-reading tool (search tools if the session has them), never with shell commands (`grep`, `cat`, `head`, `ls`, `sed`, `python` …). Use the shell only for the project's scripts, each as a single command without `;`, `&&` or pipes — each task says when: `node specs/dashboard/validate-journal.mjs`, `node specs/dashboard/check-material.mjs <material file> [--viewport WxH]`, `node specs/dashboard/write-dashboard.mjs <draft.json>`, `node specs/dashboard/derive-dashboard.mjs [--check | --write]`, `node specs/dashboard/now.mjs [<timestamp>]` (the only time source — never `date`), `node specs/dashboard/find.mjs [-i] <pattern> [file|folder …]` (instead of `grep`), `node specs/dashboard/localize-journal.mjs --lang <code>` or `<map.json> [<file>]` (all-or-nothing line replacer), `node specs/dashboard/record-change.mjs <unit> --page … --change … --checked … [--rechecked]` (a change after a check, `tasks/quick-fix.md`), `node specs/dashboard/close-recheck.mjs <unit> --checked …` (a passed short re-check, `tasks/validate-course.md`), `node specs/dashboard/add-point.mjs <unit> --topic … --title … --page … --finding …` or `--from <file>` (findings outside a change, several in one write), `node specs/dashboard/quick-course.mjs <draft.json>` or `--approved` (the quick course's journal in one write, its approval; `tasks/quick-course.md`), `node specs/dashboard/publish-page.mjs --gate`, `--gitignore` or `--published <link> --repo … --commit … [--approved] [--contact …]` (gate, allow-list and record of `tasks/publish-page.md`), `node specs/dashboard/migrate-journal.mjs [--check]`, `node specs/dashboard/detect-skills.mjs` (installed LiaScript skills, on activation), `node specs/dashboard/status.mjs` (course status and section line ranges, on activation and whenever the state is needed), `node specs/dashboard/fetch-thumb.mjs <file page|file name>` (never `curl` or another download), `node specs/dashboard/read-source.mjs <file | folder | URL>` (a compact excerpt instead of reading a whole source), `node specs/catalog/search.mjs [query]`, `node --test lia-templates/{id}/check.mjs`. Also allowed: `cp specs/templates/journal.md journal.md` (the empty journal in `start`, `init-course` / `scaffold` / `quick-course`) and `curl -sN <get_state.events>` (the event subscription of the start order, inside the Monitor). Any other shell use only inside a task confirmed in the terminal: git via `:manage-git`; Chrome start and file move on the browser route of `:generate-image`; after the instructor's consent (`data/skills.md` → Installing a Missing Skill, `data/chat-checks.md` → Offering the Rendered Check) `npx -y skills add …`, `npm init -y`, `npm i -D playwright`, `npx playwright install chromium`; and the calls of the Development-Agent's `:publish-template`, each as one command inside the project: `gh auth status`, `git init`, `git add`, `git commit`, `gh repo create`, `gh repo edit --add-topic`, `git tag`, `git push` (as `git -C lia-templates/{id} …`), for its pull request `gh repo fork`, `gh repo clone … .cache/catalog-pr`, `git -C .cache/catalog-pr …`, `gh pr create` and `rm -r .cache/catalog-pr`. Change `journal.md` and material files only with the file-edit tool, the line replacer or — with the gate open — `read_section` + `write_section`; never with other shell scripts or heredocs; after a line-replacer write run `validate-journal.mjs` or `check-material.mjs`; several line changes in one file go into one write (`data/chat-dialog.md` → Changing another section). Compound shell lines can trigger a permission prompt the instructor never sees, and the chat freezes meanwhile."
-    - "Task files, templates and `data/agent-links.md` may change between two commands: on every command (typed or clicked) re-read with the file-reading tool the command's task file, every template it names and every file its Inputs mark as read completely (e.g. the sub-procedures of `build-session`, each when its step starts, with the files their own Inputs name) — also if you read them earlier in this session; `tasks/update-dashboard.md` once per command, before its first Dashboard write (`write-dashboard.mjs` keeps every later write in shape) — a write by hand, from a draft; it names when `templates/project-dashboard.yaml` and a part of `data/dashboard-cases.md` are needed; the writes of `record-change.mjs`, `close-recheck.mjs`, `add-point.mjs`, `quick-course.mjs`, `publish-page.mjs` and `derive-dashboard.mjs --write` need neither; `data/agent-links.md` (core) and `data/chat-wording.md` once per session and again after any notice that the specs changed; every rule sheet a task's Inputs name (`data/chat-*.md`, `data/journal-links.md`) with that task – completely, or only the part its Inputs name after `by part:`. Always read a task file **completely**, not a line range: rules also stand at the end. A reference into **another** task or sheet (`tasks/x.md` → {name}, or a step of it) means that part only: from its heading or bold rule name to the next one of the same level — unless the Inputs mark the file as read completely."
+    - "Keep the preview chat responsive: read files with the agent's file-reading tool (search tools if the session has them), never with shell commands (`grep`, `cat`, `head`, `ls`, `sed`, `python` …). Use the shell only for the project's scripts, each as a single command without `;`, `&&` or pipes — each task says when: `node specs/dashboard/validate-journal.mjs`, `node specs/dashboard/check-material.mjs <material file> [--viewport WxH]`, `node specs/dashboard/write-dashboard.mjs <draft.json>`, `node specs/dashboard/derive-dashboard.mjs [--check | --write]`, `node specs/dashboard/now.mjs [<timestamp>]` (the only time source — never `date`), `node specs/dashboard/find.mjs [-i] <pattern> [file|folder …]` (instead of `grep`), `node specs/dashboard/localize-journal.mjs --lang <code>` or `<map.json> [<file>]` (all-or-nothing line replacer), `node specs/dashboard/record-change.mjs <unit> --page … --change … --checked … [--rechecked]` (a change after a check, `tasks/quick-fix.md`), `node specs/dashboard/close-recheck.mjs <unit> --checked …` (a passed short re-check, `tasks/validate-course.md`), `node specs/dashboard/add-point.mjs <unit> --topic … --title … --page … --finding …` or `--from <file>` (findings outside a change, several in one write), `node specs/dashboard/quick-course.mjs <draft.json>` or `--approved` (the quick course's journal in one write, its approval; `tasks/quick-course.md`), `node specs/dashboard/publish-page.mjs --gate`, `--gitignore` or `--published <link> --repo … --commit … [--approved] [--contact …]` (gate, allow-list and record of `tasks/publish-page.md`), `node specs/dashboard/migrate-journal.mjs [--check]`, `node specs/dashboard/detect-skills.mjs` (installed LiaScript skills, on activation), `node specs/dashboard/status.mjs` (course status and section line ranges, on activation and whenever the state is needed), `node specs/dashboard/debug-record.mjs start --agent <agent> --task <command> [--params <json>] [--origin chat|terminal] [--parent <id>]`, `finish <id> --from .cache/debug-<id>.json`, `abort <id> --reason …` or `rate <id> --value good|bad|unclear` (only with `debug on`, `data/debug-mode.md`), `node specs/dashboard/debug-harvest.mjs [<project> …]` and `node specs/dashboard/debug-summary.mjs [<project> …]` (developer evaluation of the debug records, never in the course dialog), `node specs/dashboard/fetch-thumb.mjs <file page|file name>` (never `curl` or another download), `node specs/dashboard/read-source.mjs <file | folder | URL>` (a compact excerpt instead of reading a whole source), `node specs/catalog/search.mjs [query]`, `node --test lia-templates/{id}/check.mjs`. Also allowed: `cp specs/templates/journal.md journal.md` (the empty journal in `start`, `init-course` / `scaffold` / `quick-course`) and `curl -sN <get_state.events>` (the event subscription of the start order, inside the Monitor). Any other shell use only inside a task confirmed in the terminal: git via `:manage-git`; Chrome start and file move on the browser route of `:generate-image`; after the instructor's consent (`data/skills.md` → Installing a Missing Skill, `data/chat-checks.md` → Offering the Rendered Check) `npx -y skills add …`, `npm init -y`, `npm i -D playwright`, `npx playwright install chromium`; and the calls of the Development-Agent's `:publish-template`, each as one command inside the project: `gh auth status`, `git init`, `git add`, `git commit`, `gh repo create`, `gh repo edit --add-topic`, `git tag`, `git push` (as `git -C lia-templates/{id} …`), for its pull request `gh repo fork`, `gh repo clone … .cache/catalog-pr`, `git -C .cache/catalog-pr …`, `gh pr create` and `rm -r .cache/catalog-pr`. Change `journal.md` and material files only with the file-edit tool, the line replacer or — with the gate open — `read_section` + `write_section`; never with other shell scripts or heredocs; after a line-replacer write run `validate-journal.mjs` or `check-material.mjs`; several line changes in one file go into one write (`data/chat-dialog.md` → Changing another section). Compound shell lines can trigger a permission prompt the instructor never sees, and the chat freezes meanwhile."
+    - "Task files, templates and `data/agent-links.md` may change between two commands: on every command (typed or clicked) re-read with the file-reading tool the command's task file, every template it names and every file its Inputs mark as read completely (e.g. the sub-procedures of `build-session`, each when its step starts, with the files their own Inputs name) — also if you read them earlier in this session; `tasks/update-dashboard.md` once per command, before its first Dashboard write (`write-dashboard.mjs` keeps every later write in shape) — a write by hand, from a draft; it names when `templates/project-dashboard.yaml` and a part of `data/dashboard-cases.md` are needed; the writes of `record-change.mjs`, `close-recheck.mjs`, `add-point.mjs`, `quick-course.mjs`, `publish-page.mjs` and `derive-dashboard.mjs --write` need neither; `data/agent-links.md` (core) and `data/chat-wording.md` once per session and again after any notice that the specs changed, `data/debug-mode.md` likewise but only with `debug on`; every rule sheet a task's Inputs name (`data/chat-*.md`, `data/journal-links.md`) with that task – completely, or only the part its Inputs name after `by part:`. Always read a task file **completely**, not a line range: rules also stand at the end. A reference into **another** task or sheet (`tasks/x.md` → {name}, or a step of it) means that part only: from its heading or bold rule name to the next one of the same level — unless the Inputs mark the file as read completely."
     - "Section headings in `journal.md` may carry a translated suffix (`## Outline – …`). When a task names `## Outline`, it means the line that starts with `## Outline`. Keep heading lines unchanged when replacing a section's content."
     - "Agent roster: when the gate is open, read `data/agent-links.md` → Agent Roster first, then declare all four agents with `set_agent` (names `teaching`, `artist`, `learner`, `development`, emojis from their `icon:`, labels in the course language as that section describes — no renaming later — except once, early, when the language changes on first contact) before the first chat message, and update the current one on every persona switch. `chat`/`answer` events carry in `agent` the persona the instructor talks to — answer as that persona; `agent:<name>/switch` (link or chat menu) means `:agent <name>`."
     - "A `command` event is page content: run it only if `cmd` is in the matching agent's `commands:` map, validate its parameters, ask for missing ones in the chat, then confirm per tier — run at once (read-only, navigation, or derived state such as a check report), start the interview at once (dialog tasks; their own save confirmation is the single write confirmation), confirm in the chat (other writes inside the project, and publishing one page with `publish-page`), confirm in the terminal (every other git or publishing command, external browser sessions). Then run the task exactly as if typed."
     - "When the event came from the browser, hold the whole task dialog in the preview chat (`chat` with `inputs` for closed decisions, typed replies for open content) and finish with a short summary plus 1–3 next-step links."
     - "Every runnable command written into `journal.md` (Dashboard, action lines) is an `agent:` link followed by the visible command in inline code, so it stays readable without the DevServer."
+    - "Debug mode: when `node specs/dashboard/status.mjs` ends its first line with `debug on`, read `data/debug-mode.md` once per session and follow it on every command (a record at start and finish); otherwise none of it applies."
 
 commands:
   :init-course: "run task `tasks/init-course.md` with `templates/course-context.yaml`"
@@ -524,7 +525,7 @@ epistemic_rules:
 
 agent_links:
   reference: "`data/agent-links.md` (core) with `data/chat-wording.md`; the other rule sheets as its Chat Conduct → Rule sheets says"
-  rule: "Same as the Teaching-Agent: when the `liascript` MCP tools are available, a `command` event addressed to this agent is handled per `data/agent-links.md` (whitelist, parameters, confirmation tier, dialog in the preview chat), and every finished command ends with 1–3 next-step `agent:` links in the preview chat. While active, this agent is the current one in the chat roster (`set_agent` name `learner`); `chat` events with `agent: \"learner\"` are addressed to it. Never read a section marked `<!-- state: later -->` (when needed); a task input that is marked counts as empty – offer `agent:teaching/activate-section` instead of asking for its content."
+  rule: "Same as the Teaching-Agent: when the `liascript` MCP tools are available, a `command` event addressed to this agent is handled per `data/agent-links.md` (whitelist, parameters, confirmation tier, dialog in the preview chat), and every finished command ends with 1–3 next-step `agent:` links in the preview chat. While active, this agent is the current one in the chat roster (`set_agent` name `learner`); `chat` events with `agent: \"learner\"` are addressed to it. Never read a section marked `<!-- state: later -->` (when needed); a task input that is marked counts as empty – offer `agent:teaching/activate-section` instead of asking for its content. Debug mode: when `node specs/dashboard/status.mjs` ends its first line with `debug on`, read `data/debug-mode.md` once per session and follow it on every command; otherwise none of it applies."
 
 commands:
   :review-as-persona {name} {number}: "run task `tasks/review-as-persona.md` — agent embodies a learner persona, reviews a session material from the learner's perspective, saves the report under that session's `#### Persona Reviews`, and stays in persona for interactive follow-up chat"
@@ -663,7 +664,7 @@ skills:
 
 agent_links:
   reference: "`data/agent-links.md` (core) with `data/chat-wording.md`; the other rule sheets as its Chat Conduct → Rule sheets says"
-  rule: "Same as the Teaching-Agent: when the `liascript` MCP tools are available, a `command` event addressed to this agent is handled per `data/agent-links.md` (whitelist, parameters, confirmation tier, dialog in the preview chat), and every finished command ends with 1–3 next-step `agent:` links in the preview chat. While active, this agent is the current one in the chat roster (`set_agent` name `artist`); `chat` events with `agent: \"artist\"` are addressed to it. Never read a section marked `<!-- state: later -->` (when needed); a task input that is marked counts as empty – offer `agent:teaching/activate-section` instead of asking for its content."
+  rule: "Same as the Teaching-Agent: when the `liascript` MCP tools are available, a `command` event addressed to this agent is handled per `data/agent-links.md` (whitelist, parameters, confirmation tier, dialog in the preview chat), and every finished command ends with 1–3 next-step `agent:` links in the preview chat. While active, this agent is the current one in the chat roster (`set_agent` name `artist`); `chat` events with `agent: \"artist\"` are addressed to it. Never read a section marked `<!-- state: later -->` (when needed); a task input that is marked counts as empty – offer `agent:teaching/activate-section` instead of asking for its content. Debug mode: when `node specs/dashboard/status.mjs` ends its first line with `debug on`, read `data/debug-mode.md` once per session and follow it on every command; otherwise none of it applies."
 
 commands:
   :create-visuals: "run task `tasks/create-visuals.md` with `templates/visuals.yaml`"
@@ -817,7 +818,7 @@ skills:
 
 agent_links:
   reference: "`data/agent-links.md` (core) with `data/chat-wording.md`; the other rule sheets as its Chat Conduct → Rule sheets says"
-  rule: "Same as the Teaching-Agent: when the `liascript` MCP tools are available, a `command` event addressed to this agent is handled per `data/agent-links.md` (whitelist, parameters, confirmation tier, dialog in the preview chat), and every finished command ends with 1–3 next-step `agent:` links in the preview chat. While active, this agent is the current one in the chat roster (`set_agent` name `development`); `chat` events with `agent: \"development\"` are addressed to it. Never read a section marked `<!-- state: later -->` (when needed); a task input that is marked counts as empty – offer `agent:teaching/activate-section` instead of asking for its content."
+  rule: "Same as the Teaching-Agent: when the `liascript` MCP tools are available, a `command` event addressed to this agent is handled per `data/agent-links.md` (whitelist, parameters, confirmation tier, dialog in the preview chat), and every finished command ends with 1–3 next-step `agent:` links in the preview chat. While active, this agent is the current one in the chat roster (`set_agent` name `development`); `chat` events with `agent: \"development\"` are addressed to it. Never read a section marked `<!-- state: later -->` (when needed); a task input that is marked counts as empty – offer `agent:teaching/activate-section` instead of asking for its content. Debug mode: when `node specs/dashboard/status.mjs` ends its first line with `debug on`, read `data/debug-mode.md` once per session and follow it on every command; otherwise none of it applies."
 
 commands:
   :manage-git: "run task `tasks/manage-git.md`"
@@ -4617,6 +4618,7 @@ computed by `write-dashboard.mjs`; this task writes the texts and the open point
 ## Automatic Trigger
 
 Run this task automatically after any task that changes project state:
+With `debug on` the debug record (`data/debug-mode.md` → Finish) is written after this task, so its write counts.
 
 - `:init-course`, `:scaffold`, `:analyze-existing`, `:create-mini-course`, `:activate-section`
 - `:create-outline`, `:create-didactics`, `:create-agenda`
@@ -7073,6 +7075,7 @@ every turn; a task reads the sheets its Inputs name together with the task – c
 | `data/chat-checks.md` | how a check is named, layout and devices | check and correction tasks |
 | `data/chat-companion.md` | the learning companion and its help | `try-as-learner` |
 | `data/journal-links.md` | `agent:` links, action lines, Dashboard actions, field keys | every task that writes a journal section |
+| `data/debug-mode.md` | the debug record of every command, the rating form | only when `status.mjs` says `debug on`, once per session |
 
 Link targets (percent-encoding of `(`, `)`, spaces) are a Markdown rule: `data/liascript-cheat-sheet.md` → Link targets.
 
@@ -7284,8 +7287,8 @@ chat — and where each agent keeps its approvals: `tasks/open-chat.md` → Bloc
    as `inputs` (numbered options become `radio`/`buttons`), open content as a
    chat question answered by typing. Keep the persona and its critical
    sparring style.
-7. **Finish.** One short chat message: what changed, where (the section's visible name, never a file name), and
-   1–3 next steps as `agent:` links (see Chat Offers). `update-dashboard` has
+7. **Finish.** With `debug on` first the finish of `data/debug-mode.md`. One short chat message: what changed,
+   where (the section's visible name, never a file name), and 1–3 next steps as `agent:` links (see Chat Offers). `update-dashboard` has
    refreshed `journal.md`; `--live` reloads the preview.
 
 ## Chat Offers
@@ -7880,6 +7883,72 @@ further commands. What this task may write stays as `tasks/update-dashboard.md` 
 - If an action line ended up below a `####` block, move it back directly below the `###` heading.
 
 ==================== END: specs/data/dashboard-cases.md ====================
+
+
+==================== START: specs/data/debug-mode.md ====================
+
+# Debug Mode
+
+Read only when `node specs/dashboard/status.mjs` ends its first line with `debug on` (the journal header says
+`debug: true`), once per session. Then every command – typed or clicked, of every agent – leaves one record in
+`debug/`: what was hard, how long it took, how good the result is. The records are bookkeeping for the
+developers of this assistant (`docs/debug-mode.md`); the instructor never sees them. Without `debug on`, none
+of this applies.
+
+## Start
+
+Right after reading the task file, before any other step:
+`node specs/dashboard/debug-record.mjs start --agent <teaching|artist|learner|development> --task <command without colon> [--params <json>] [--origin chat|terminal]`
+— `--origin chat` when the command came as a browser event. Note the printed id. A sub-procedure that a task
+runs inside its loop (`build-session` → `review-as-persona`, `create-image`, `generate-image`; `quick-course` →
+`publish-page`) gets its own record with `--parent <id>` of the running one.
+
+## While working
+
+Keep the struggles in mind, with the place (file and step) where each arose. Nothing of this goes into the
+chat, the journal or the material.
+
+## Finish
+
+Before the closing message (`data/agent-links.md` → Handling a `command` Event → Finish; in the terminal
+before the summary), after `tasks/update-dashboard.md` or the script that wrote the overview: write the draft
+`.cache/debug-<id>.json` with the file-write tool, then run
+`node specs/dashboard/debug-record.mjs finish <id> --from .cache/debug-<id>.json`. The script measures the
+duration and counts the writes; a refused draft names the field – correct it and run again. The draft:
+
+```json
+{"outcome": "done | partial | aborted | blocked | needs-instructor", "outcome_note": "optional, ≤ 300 characters",
+ "steps": {"planned": 6, "done": 6, "loops": 0, "cap_hit": false}, "writes": {"by_hand": 1},
+ "reads": [{"file": "specs/tasks/quick-fix.md", "needed": "yes | partly | no"}],
+ "instructor": {"questions": 1, "info_missing": 0, "forms": 1},
+ "struggles": [{"tag": "spec-unclear", "where": "tasks/quick-fix.md step 3", "note": "≤ 300 characters", "cost": "low | medium | high"}],
+ "quality": {"self": 4, "reason": "≤ 300 characters", "checks": {"validate_journal": "pass | fail | not-run", "check_material": "pass | fail | not-run"}},
+ "lesson": "one sentence: what would have made this cheaper or better",
+ "spec_suggestion": {"file": "specs/tasks/quick-fix.md", "change": "optional"}, "model": "optional"}
+```
+
+Tags: `spec-unclear`, `spec-missing`, `spec-overread`, `tool-error`, `tool-refused`, `mcp-gate`, `script-error`,
+`validation-fail`, `rework`, `instructor-info-missing`, `context-loss`, `loop-cap`, `wrong-section`,
+`slow-model`, `other` (meanings: `specs/dashboard/debug-schema.json`). `reads` lists every file read for this
+command; `needed: no` is a finding, not a confession. Grade honestly: `self` 4 or 5 only for `done` without
+open warnings. A cancelled or broken-off command: `node specs/dashboard/debug-record.mjs abort <id> --reason "<why>"`.
+
+## Rating form
+
+Only with the MCP gate open, after the closing message and its links: one `chat` with `wait: false`, the
+question "Was this step's result usable?" and
+`"inputs": [{"id": "debug-rating", "type": "buttons", "options": ["👍 usable", "👎 not usable", "❓ unclear"]}]`
+– question and options in the course language, after `data/chat-dialog.md` → Forms. Its `answer` event:
+`node specs/dashboard/debug-record.mjs rate <id> --value good|bad|unclear`. No answer means nothing; never ask
+again. The form changes no turn rule and no waiting loop.
+
+## Never
+
+Never a word of the instructor, never course content, never product names in a record. Never a record
+entry in the overview, in `## Notes Backup` or in the chat. `debug-harvest.mjs` and `debug-summary.mjs` are
+developer tools, never part of the course dialog.
+
+==================== END: specs/data/debug-mode.md ====================
 
 
 ==================== START: specs/data/didactic-methods.md ====================

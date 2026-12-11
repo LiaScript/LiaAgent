@@ -129,6 +129,7 @@ every turn; a task reads the sheets its Inputs name together with the task – c
 | `data/chat-checks.md` | how a check is named, layout and devices | check and correction tasks |
 | `data/chat-companion.md` | the learning companion and its help | `try-as-learner` |
 | `data/journal-links.md` | `agent:` links, action lines, Dashboard actions, field keys | every task that writes a journal section |
+| `data/debug-mode.md` | the debug record of every command, the rating form | only when `status.mjs` says `debug on`, once per session |
 
 Link targets (percent-encoding of `(`, `)`, spaces) are a Markdown rule: `data/liascript-cheat-sheet.md` → Link targets.
 
@@ -340,8 +341,8 @@ chat — and where each agent keeps its approvals: `tasks/open-chat.md` → Bloc
    as `inputs` (numbered options become `radio`/`buttons`), open content as a
    chat question answered by typing. Keep the persona and its critical
    sparring style.
-7. **Finish.** One short chat message: what changed, where (the section's visible name, never a file name), and
-   1–3 next steps as `agent:` links (see Chat Offers). `update-dashboard` has
+7. **Finish.** With `debug on` first the finish of `data/debug-mode.md`. One short chat message: what changed,
+   where (the section's visible name, never a file name), and 1–3 next steps as `agent:` links (see Chat Offers). `update-dashboard` has
    refreshed `journal.md`; `--live` reloads the preview.
 
 ## Chat Offers

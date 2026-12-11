@@ -34,6 +34,7 @@ computed by `write-dashboard.mjs`; this task writes the texts and the open point
 ## Automatic Trigger
 
 Run this task automatically after any task that changes project state:
+With `debug on` the debug record (`data/debug-mode.md` → Finish) is written after this task, so its write counts.
 
 - `:init-course`, `:scaffold`, `:analyze-existing`, `:create-mini-course`, `:activate-section`
 - `:create-outline`, `:create-didactics`, `:create-agenda`
