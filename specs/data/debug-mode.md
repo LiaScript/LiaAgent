@@ -10,7 +10,8 @@ of this applies.
 
 Right after reading the task file, before any other step:
 `node specs/dashboard/debug-record.mjs start --agent <teaching|artist|learner|development> --task <command without colon> [--params <json>] [--origin chat|terminal]`
-— `--origin chat` when the command came as a browser event. Note the printed id. A sub-procedure that a task
+— `--origin chat` when the command came as a browser event; `--harness opencode|vibe|cline` when you know you run
+in one of these (Claude Code and Codex are detected). Note the printed id. A sub-procedure that a task
 runs inside its loop (`build-session` → `review-as-persona`, `create-image`, `generate-image`; `quick-course` →
 `publish-page`) gets its own record with `--parent <id>` of the running one.
 
@@ -48,9 +49,9 @@ open warnings. A cancelled or broken-off command: `node specs/dashboard/debug-re
 
 Only with the MCP gate open, after the closing message and its links: one `chat` with `wait: false`, the
 question "Was this step's result usable?" and
-`"inputs": [{"id": "debug-rating", "type": "buttons", "options": ["👍 usable", "👎 not usable", "❓ unclear"]}]`
-– question and options in the course language, after `data/chat-dialog.md` → Forms. Its `answer` event:
-`node specs/dashboard/debug-record.mjs rate <id> --value good|bad|unclear`. No answer means nothing; never ask
+`"inputs": [{"id": "debug-rating-<id>", "type": "buttons", "options": ["👍 usable", "👎 not usable", "❓ unclear"]}]`
+– question and options in the course language, after `data/chat-dialog.md` → Forms; the record id in the form
+id tells two open forms apart. Its `answer` event: `node specs/dashboard/debug-record.mjs rate <id> --value good|bad|unclear`. No answer means nothing; never ask
 again. The form changes no turn rule and no waiting loop.
 
 ## Never

@@ -1518,7 +1518,7 @@ test("debug-harvest: Claude Code transcript â†’ usage with dedup, window edges, 
       assert.deepEqual(result.updated, [join(dir, a.file)]);
       const record = JSON.parse(readFileSync(join(dir, a.file), "utf8"));
       assert.match(record.usage.harvested_at, /^2026-12-11T10:00:00Z$/);
-      assert.deepEqual({ ...record.usage, harvested_at: undefined }, { source: "claude-code-transcript", messages: 2, input: 15, cache_read: 6000, cache_write: 1000, output: 300, cost_usd: 0.0141, tool_calls: 1, tool_errors: 1, compactions: 1, models: ["claude-opus-5-5"], harvested_at: undefined });
+      assert.deepEqual({ ...record.usage, harvested_at: undefined }, { source: "claude-code-transcript", messages: 2, input: 15, cache_read: 6000, cache_write: 1000, output: 300, cost_usd: 0.0141, tool_calls: 2, tool_errors: 1, compactions: 1, models: ["claude-opus-5-5"], harvested_at: undefined }, "one usage per message id although the response is written as four lines; tool calls counted across them, the streamed duplicate of toolu_1 once");
       // 0.0141 = round4((15*4 + 600*8 + 400*5 + 6000*0.2 + 300*20) / 1e6) = round4(14060 / 1e6)
       const again = await harvest([dir], { home, now: new Date("2026-12-11T10:01:00Z") });
       assert.deepEqual(again.updated, [], "a record with usage is not harvested twice");
@@ -1543,6 +1543,8 @@ test("debug-harvest: Codex sessions by cwd; an unfinished stub older than 2 h â†
     const stub = dr.startRecord(dir, { agent: "learner", task: "review-as-persona", harness: "claude-code" }, t0);
     const oc = dr.startRecord(dir, { agent: "development", task: "create-project", harness: "opencode" }, t0);
     dr.finishRecord(dir, oc.id, debugDraft, new Date("2026-12-11T09:44:12Z"));
+    const vibe = dr.startRecord(dir, { agent: "development", task: "manage-git", harness: "vibe" }, t0);
+    dr.finishRecord(dir, vibe.id, debugDraft, new Date("2026-12-11T09:44:12Z"));
     const home = fakeHome(dir);
     try {
       const none = await harvest([dir], { home, now: new Date("2026-12-11T12:00:00Z"), since: new Date("2026-12-11T11:00:00Z") });
@@ -1550,8 +1552,9 @@ test("debug-harvest: Codex sessions by cwd; an unfinished stub older than 2 h â†
       const result = await harvest([dir], { home, now: new Date("2026-12-11T12:00:00Z") });
       assert.deepEqual(result.updated, [join(dir, codex.file)]);
       assert.deepEqual(result.abandoned, [join(dir, stub.file)]);
-      assert.equal(result.unsupported.length, 1);
-      assert.match(result.unsupported[0], /opencode: not supported yet/);
+      assert.equal(result.unsupported.length, 2, "one record with an unknown harness never stops the run");
+      assert.match(result.unsupported.join("\n"), /opencode: not supported yet/);
+      assert.match(result.unsupported.join("\n"), /vibe: no adapter yet/);
       const usage = JSON.parse(readFileSync(join(dir, codex.file), "utf8")).usage;
       assert.deepEqual({ ...usage, harvested_at: undefined }, { source: "codex-session", messages: 2, input: 150, cache_read: 30, cache_write: 0, output: 15, cost_usd: null, tool_calls: 0, tool_errors: 0, compactions: 0, models: ["gpt-5.1-codex"], harvested_at: undefined });
       const abandoned = JSON.parse(readFileSync(join(dir, stub.file), "utf8"));

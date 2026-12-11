@@ -2,7 +2,8 @@
 // Debug mode (data/debug-mode.md): fills `usage` of the debug records – exact tokens, cost and tool counts – from
 // the harness logs on this computer. No agent can read its own token use while it works; the logs can be joined
 // afterwards by project path and the record's time window [started, finished]. One adapter per harness
-// (debug-adapters/*.mjs): Claude Code transcripts, Codex sessions; opencode and Cline report "not supported yet".
+// (debug-adapters/*.mjs): Claude Code transcripts, Codex sessions; opencode and Cline report "not supported yet",
+// a harness without an adapter file likewise – one such record never stops the run.
 // A stub that was never finished and is older than two hours is marked `abandoned` – a finding of its own.
 // Developer tool: never part of the course dialog.
 //
@@ -21,7 +22,13 @@ const utc = date => date.toISOString().replace(/\.\d{3}Z$/, "Z");
 
 const adapters = {};
 async function adapter(name) {
-  if (!adapters[name]) adapters[name] = (await import(`./debug-adapters/${name}.mjs`)).collect;
+  if (!adapters[name]) {
+    try { adapters[name] = (await import(`./debug-adapters/${name}.mjs`)).collect; }
+    catch (error) {
+      if (error.code !== "ERR_MODULE_NOT_FOUND") throw error;
+      adapters[name] = async () => ({ unsupported: `${name}: no adapter yet (debug-adapters/${name}.mjs) – tokens stay empty for this record` });
+    }
+  }
   return adapters[name];
 }
 

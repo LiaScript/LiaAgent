@@ -17,5 +17,5 @@ test/dashboard/artifacts/
 # evaluation runs (evals/README.md)
 evals/.runs/
 
-# Debug-Berichte der Agenten (specs/data/debug-mode.md, docs/debug-mode.md)
-debug/
+# Debug-Berichte der Agenten (specs/data/debug-mode.md, docs/debug-mode.md); nur im Stamm – die Fixtures unter specs/ bleiben
+/debug/
