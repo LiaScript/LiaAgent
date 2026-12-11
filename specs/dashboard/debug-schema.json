@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "liaagent-debug/1",
+  "title": "LiaAgent debug record",
+  "description": "One file per command run in debug mode (data/debug-mode.md): debug/<started>_<agent>_<task>_<id>.json. debug-record.mjs writes the anchors at start and the agent's draft at finish; debug-harvest.mjs fills `usage` from the harness logs; debug-summary.mjs reads many projects. Free texts are at most 300 characters and never quote the instructor or the course.",
+  "type": "object",
+  "required": ["schema", "id", "parent", "project", "agent", "task", "params", "origin", "harness", "model", "started", "finished", "duration_s", "abandoned", "outcome", "rating", "usage"],
+  "properties": {
+    "schema": { "const": "liaagent-debug/1" },
+    "id": { "type": "string", "pattern": "^[a-z0-9]{4}$" },
+    "parent": { "type": ["string", "null"], "description": "id of the run this one is a sub-step of (build-session → review-as-persona, create-image)" },
+    "project": { "type": "object", "properties": { "path": { "type": "string" }, "name": { "type": ["string", "null"] }, "language": { "type": "string" }, "track": { "type": "string" } } },
+    "agent": { "$ref": "#/$defs/agent" },
+    "task": { "type": "string", "description": "command name without the colon, e.g. quick-fix" },
+    "params": { "type": "object" },
+    "origin": { "$ref": "#/$defs/origin" },
+    "harness": { "$ref": "#/$defs/harness" },
+    "model": { "type": ["string", "null"] },
+    "started": { "$ref": "#/$defs/utc" },
+    "finished": { "oneOf": [{ "$ref": "#/$defs/utc" }, { "type": "null" }] },
+    "duration_s": { "type": ["integer", "null"] },
+    "abandoned": { "type": "boolean", "description": "set by debug-harvest.mjs: no finish two hours after the start" },
+    "outcome": { "oneOf": [{ "$ref": "#/$defs/outcome" }, { "type": "null" }] },
+    "outcome_note": { "$ref": "#/$defs/text" },
+    "steps": { "type": ["object", "null"], "properties": { "planned": { "type": ["integer", "null"] }, "done": { "type": ["integer", "null"] }, "loops": { "type": "integer" }, "cap_hit": { "type": "boolean" } } },
+    "writes": { "type": ["object", "null"], "properties": { "scripts": { "type": "integer", "description": "entries of .cache/writes.json between started and finished" }, "by_hand": { "type": "integer" } } },
+    "reads": { "type": "array", "items": { "type": "object", "required": ["file", "needed"], "properties": { "file": { "type": "string" }, "needed": { "$ref": "#/$defs/needed" }, "bytes": { "type": ["integer", "null"] } } } },
+    "read_bytes_total": { "type": ["integer", "null"] },
+    "instructor": { "type": ["object", "null"], "properties": { "questions": { "type": "integer" }, "info_missing": { "type": "integer" }, "forms": { "type": "integer" } } },
+    "struggles": { "type": "array", "items": { "type": "object", "required": ["tag", "where", "note", "cost"], "properties": { "tag": { "$ref": "#/$defs/tag" }, "where": { "$ref": "#/$defs/text" }, "note": { "$ref": "#/$defs/text" }, "cost": { "$ref": "#/$defs/cost" } } } },
+    "quality": { "type": ["object", "null"], "properties": { "self": { "type": ["integer", "null"], "minimum": 1, "maximum": 5 }, "reason": { "$ref": "#/$defs/text" }, "checks": { "type": "object", "properties": { "validate_journal": { "$ref": "#/$defs/check" }, "check_material": { "$ref": "#/$defs/check" } } } } },
+    "rating": { "type": "object", "properties": { "value": { "$ref": "#/$defs/rating" }, "at": { "oneOf": [{ "$ref": "#/$defs/utc" }, { "type": "null" }] } } },
+    "lesson": { "$ref": "#/$defs/text" },
+    "spec_suggestion": { "type": ["object", "null"], "properties": { "file": { "type": "string" }, "change": { "$ref": "#/$defs/text" } } },
+    "usage": { "type": ["object", "null"], "properties": { "source": { "type": "string" }, "messages": { "type": "integer" }, "input": { "type": "integer" }, "cache_read": { "type": "integer" }, "cache_write": { "type": "integer" }, "output": { "type": "integer" }, "cost_usd": { "type": ["number", "null"], "description": "list price (prices.json), an estimate" }, "tool_calls": { "type": "integer" }, "tool_errors": { "type": "integer" }, "compactions": { "type": "integer" }, "models": { "type": "array", "items": { "type": "string" } }, "harvested_at": { "$ref": "#/$defs/utc" } } }
+  },
+  "$defs": {
+    "utc": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$" },
+    "text": { "type": ["string", "null"], "maxLength": 300 },
+    "agent": { "enum": ["teaching", "artist", "learner", "development"] },
+    "origin": { "enum": ["chat", "terminal"] },
+    "harness": { "enum": ["claude-code", "codex", "opencode", "vibe", "cline", "other"] },
+    "outcome": { "enum": ["done", "partial", "aborted", "blocked", "needs-instructor"] },
+    "rating": { "enum": ["good", "bad", "unclear", "none"] },
+    "needed": { "enum": ["yes", "partly", "no"] },
+    "cost": { "enum": ["low", "medium", "high"] },
+    "check": { "enum": ["pass", "fail", "not-run"] },
+    "tag": {
+      "enum": ["spec-unclear", "spec-missing", "spec-overread", "tool-error", "tool-refused", "mcp-gate", "script-error", "validation-fail", "rework", "instructor-info-missing", "context-loss", "loop-cap", "wrong-section", "slow-model", "other"],
+      "description": "spec-unclear: a rule is ambiguous or contradicts another · spec-missing: the case is not covered · spec-overread: much read, little needed · tool-error · tool-refused: a permission was missing · mcp-gate: gate closed or connection lost · script-error: a specs/dashboard script refused or broke · validation-fail: validate-journal/check-material red, rework needed · rework: result rewritten after a check or the instructor · instructor-info-missing · context-loss: compaction, restart, forgotten state · loop-cap: an iteration cap was hit · wrong-section: wrong place in the journal · slow-model: waiting dominated · other: with a note"
+    }
+  },
+  "draft": {
+    "description": "The fields the agent's finish draft (.cache/debug-<id>.json) may carry; everything else is set by the scripts.",
+    "keys": ["outcome", "outcome_note", "steps", "writes", "reads", "instructor", "struggles", "quality", "lesson", "spec_suggestion", "model"]
+  }
+}

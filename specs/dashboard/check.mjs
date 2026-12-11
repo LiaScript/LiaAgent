@@ -1394,6 +1394,95 @@ test("debug flag: only `debug: true` in the header turns it on; status.mjs shows
   rmSync(dir, { recursive: true, force: true });
 });
 
+// A temporary course project from the empty template, with or without the debug flag, for the debug-record tests.
+function inDebugProject(on, run) {
+  const dir = mkdtempSync(join(tmpdir(), "debug-record-"));
+  const empty = readFileSync(new URL("../templates/journal.md", import.meta.url), "utf8");
+  writeFileSync(join(dir, "journal.md"), on ? empty.replace("language: en", "language: en\ndebug: true") : empty);
+  mkdirSync(join(dir, ".cache"));
+  try { return run(dir); } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+const debugDraft = { outcome: "done", steps: { planned: 4, done: 4, loops: 0, cap_hit: false }, writes: { by_hand: 1 }, reads: [{ file: "journal.md", needed: "yes" }, { file: "missing.md", needed: "no" }], instructor: { questions: 1, info_missing: 0, forms: 1 }, struggles: [{ tag: "spec-unclear", where: "tasks/quick-fix.md step 3", note: "two rules on the approval form", cost: "low" }], quality: { self: 4, reason: "check passed", checks: { validate_journal: "pass", check_material: "not-run" } }, lesson: "name the approval form once" };
+
+test("debug-record: off → nothing; on → stub, finish from a draft, abort, rate", async () => {
+  const dr = await import("./debug-record.mjs");
+  inDebugProject(false, dir => {
+    assert.equal(dr.startRecord(dir, { agent: "teaching", task: "quick-fix" }, new Date("2026-12-11T09:40:12Z")), null);
+    assert.ok(!existsSync(join(dir, "debug")), "no folder when debug is off");
+  });
+  inDebugProject(true, dir => {
+    const t0 = new Date("2026-12-11T09:40:12Z");
+    const a = dr.startRecord(dir, { agent: "teaching", task: "quick-fix", params: { number: 1 }, origin: "chat", harness: "claude-code" }, t0);
+    const b = dr.startRecord(dir, { agent: "learner", task: "review-as-persona", parent: a.id }, t0);
+    assert.notEqual(a.file, b.file);
+    assert.match(a.file, /^debug\/2026-12-11T09-40-12Z_teaching_quick-fix_[a-z0-9]{4}\.json$/);
+    const stub = JSON.parse(readFileSync(join(dir, a.file), "utf8"));
+    assert.equal(stub.finished, null);
+    assert.equal(stub.schema, "liaagent-debug/1");
+    assert.deepEqual([stub.agent, stub.task, stub.params, stub.origin, stub.harness, stub.started, stub.project.language, stub.project.track, stub.rating, stub.usage, stub.abandoned], ["teaching", "quick-fix", { number: 1 }, "chat", "claude-code", "2026-12-11T09:40:12Z", "en", "full", { value: "none", at: null }, null, false]);
+    assert.equal(b.record.parent, a.id);
+    writeFileSync(join(dir, ".cache", "writes.json"), JSON.stringify([{ at: "2026-12-11T09:41:00Z", script: "record-change.mjs", file: "journal.md" }, { at: "2026-12-11T09:00:00Z", script: "x", file: "journal.md" }]));
+    const done = dr.finishRecord(dir, a.id, debugDraft, new Date("2026-12-11T09:44:12Z"));
+    assert.equal(done.record.finished, "2026-12-11T09:44:12Z");
+    assert.equal(done.record.duration_s, 240);
+    assert.equal(done.record.writes.scripts, 1);
+    assert.equal(done.record.writes.by_hand, 1);
+    assert.equal(done.record.reads[1].bytes, null);
+    assert.ok(done.record.reads[0].bytes > 1000 && done.record.read_bytes_total === done.record.reads[0].bytes);
+    assert.deepEqual(done.warnings, []);
+    assert.equal(dr.summaryLine(done.record), "done · 4 min · 1 struggle (spec-unclear) · self 4/5");
+    assert.throws(() => dr.finishRecord(dir, a.id, debugDraft), /already finished/);
+    assert.throws(() => dr.finishRecord(dir, "zzzz", debugDraft), /no debug record zzzz/);
+    assert.deepEqual(dr.validateDraft({ ...debugDraft, struggles: [{ tag: "lazy", where: "x", note: "y", cost: "low" }] }), ['struggles[0].tag: unknown tag "lazy"']);
+    assert.ok(dr.validateDraft({ ...debugDraft, outcome: undefined }).some(e => e.startsWith("outcome:")));
+    assert.ok(dr.validateDraft({ ...debugDraft, lesson: "x".repeat(301) }).some(e => e.startsWith("lesson:")));
+    assert.ok(dr.validateDraft({ ...debugDraft, rating: { value: "good" } }).some(e => e.startsWith("rating:")), "rating is not part of the draft");
+    assert.ok(dr.validateDraft({ ...debugDraft, quality: { ...debugDraft.quality, self: 6 } }).some(e => e.startsWith("quality.self:")));
+    const warned = dr.finishRecord(dir, b.id, { ...debugDraft, outcome: "partial", quality: { ...debugDraft.quality, self: 5 }, reads: [1, 2, 3].map(n => ({ file: `specs/tasks/x${n}.md`, needed: "no" })) }, new Date("2026-12-11T09:45:00Z"));
+    assert.equal(warned.warnings.length, 2, warned.warnings.join("\n"));
+    assert.match(warned.warnings[0], /3 files read but not needed/);
+    assert.match(warned.warnings[1], /self 5 with outcome partial/);
+    const c = dr.startRecord(dir, { agent: "artist", task: "create-image" }, t0);
+    const aborted = dr.abortRecord(dir, c.id, "cancelled in the chat", new Date("2026-12-11T09:46:00Z")).record;
+    assert.deepEqual([aborted.outcome, aborted.outcome_note, aborted.duration_s], ["aborted", "cancelled in the chat", 348]);
+    const rated = dr.rateRecord(dir, a.id, "good", new Date("2026-12-11T09:47:00Z")).record;
+    assert.deepEqual(rated.rating, { value: "good", at: "2026-12-11T09:47:00Z" });
+    assert.throws(() => dr.rateRecord(dir, a.id, "great"), /rating/);
+    assert.equal(dr.summaryLine(aborted), "aborted · 5 min · no struggles · self –");
+  });
+});
+
+test("debug-record CLI: start prints the id, finish refuses a bad draft with exit 2 and writes nothing", () => {
+  const script = fileURLToPath(new URL("./debug-record.mjs", import.meta.url));
+  const run = (dir, ...args) => spawnSync(process.execPath, [script, ...args], { cwd: dir, encoding: "utf8", env: { ...process.env, LIAAGENT_NOW: "2026-12-11T09:40:12Z" } });
+  inDebugProject(false, dir => {
+    const off = run(dir, "start", "--agent", "teaching", "--task", "quick-fix");
+    assert.equal(off.status, 0, off.stderr);
+    assert.equal(off.stdout.trim(), "Debug: off");
+  });
+  inDebugProject(true, dir => {
+    const started = run(dir, "start", "--agent", "teaching", "--task", "quick-fix", "--params", '{"number":1}', "--origin", "chat");
+    assert.equal(started.status, 0, started.stderr);
+    const id = started.stdout.match(/^Debug record ([a-z0-9]{4}) started \(debug\/2026-12-11T09-40-12Z_teaching_quick-fix_\1\.json\)$/m)?.[1];
+    assert.ok(id, started.stdout);
+    writeFileSync(join(dir, ".cache", `debug-${id}.json`), JSON.stringify({ ...debugDraft, struggles: [{ tag: "lazy", where: "x", note: "y", cost: "low" }] }));
+    const bad = run(dir, "finish", id, "--from", `.cache/debug-${id}.json`);
+    assert.equal(bad.status, 2);
+    assert.match(bad.stderr, /struggles\[0\]\.tag: unknown tag "lazy"/);
+    assert.equal(JSON.parse(readFileSync(join(dir, "debug", `2026-12-11T09-40-12Z_teaching_quick-fix_${id}.json`), "utf8")).finished, null, "nothing written");
+    writeFileSync(join(dir, ".cache", `debug-${id}.json`), JSON.stringify(debugDraft));
+    const good = run(dir, "finish", id, "--from", `.cache/debug-${id}.json`);
+    assert.equal(good.status, 0, good.stderr);
+    assert.match(good.stdout, /^done · 0 s · 1 struggle \(spec-unclear\) · self 4\/5$/m);
+    const usage = run(dir, "finish");
+    assert.equal(usage.status, 2);
+    assert.match(usage.stderr, /^usage: node specs\/dashboard\/debug-record\.mjs/m);
+    const rated = run(dir, "rate", id, "--value", "bad");
+    assert.equal(rated.status, 0, rated.stderr);
+    assert.equal(JSON.parse(readFileSync(join(dir, "debug", `2026-12-11T09-40-12Z_teaching_quick-fix_${id}.json`), "utf8")).rating.value, "bad");
+  });
+});
+
 // Older journals (R11-D2): journals created before the template change of fe18ee1 still show {{…}}
 // skeletons in unfilled sections and the report heading "Validation Report". migrate-journal.mjs moves
 // them to the current layout (representation only); the validator points there instead of blocking.
