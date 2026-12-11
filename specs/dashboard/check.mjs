@@ -1400,7 +1400,12 @@ function inDebugProject(on, run) {
   const empty = readFileSync(new URL("../templates/journal.md", import.meta.url), "utf8");
   writeFileSync(join(dir, "journal.md"), on ? empty.replace("language: en", "language: en\ndebug: true") : empty);
   mkdirSync(join(dir, ".cache"));
-  try { return run(dir); } finally { rmSync(dir, { recursive: true, force: true }); }
+  const clean = () => rmSync(dir, { recursive: true, force: true });
+  let result;
+  try { result = run(dir); } catch (error) { clean(); throw error; }
+  if (result && typeof result.then === "function") return result.finally(clean);
+  clean();
+  return result;
 }
 const debugDraft = { outcome: "done", steps: { planned: 4, done: 4, loops: 0, cap_hit: false }, writes: { by_hand: 1 }, reads: [{ file: "journal.md", needed: "yes" }, { file: "missing.md", needed: "no" }], instructor: { questions: 1, info_missing: 0, forms: 1 }, struggles: [{ tag: "spec-unclear", where: "tasks/quick-fix.md step 3", note: "two rules on the approval form", cost: "low" }], quality: { self: 4, reason: "check passed", checks: { validate_journal: "pass", check_material: "not-run" } }, lesson: "name the approval form once" };
 
@@ -1480,6 +1485,83 @@ test("debug-record CLI: start prints the id, finish refuses a bad draft with exi
     const rated = run(dir, "rate", id, "--value", "bad");
     assert.equal(rated.status, 0, rated.stderr);
     assert.equal(JSON.parse(readFileSync(join(dir, "debug", `2026-12-11T09-40-12Z_teaching_quick-fix_${id}.json`), "utf8")).rating.value, "bad");
+  });
+});
+
+// debug-harvest.mjs: exact tokens and cost from the harness logs, joined by project path and time window.
+const debugFixtures = fileURLToPath(new URL("./fixtures/debug/", import.meta.url));
+const mangled = path => path.replace(/[^a-zA-Z0-9]/g, "-");
+function fakeHome(projectDir) {
+  const home = mkdtempSync(join(tmpdir(), "debug-home-"));
+  const claude = join(home, ".claude", "projects", mangled(projectDir));
+  mkdirSync(join(claude, "sub"), { recursive: true });
+  writeFileSync(join(claude, "main.jsonl"), readFileSync(join(debugFixtures, "claude/main.jsonl"), "utf8").replaceAll("__PROJECT__", projectDir));
+  writeFileSync(join(claude, "sub", "agent.jsonl"), readFileSync(join(debugFixtures, "claude/sub/agent.jsonl"), "utf8"));
+  const codex = join(home, ".codex", "sessions", "2026", "12", "11");
+  mkdirSync(codex, { recursive: true });
+  for (const name of ["rollout-a.jsonl", "rollout-b.jsonl"]) writeFileSync(join(codex, name), readFileSync(join(debugFixtures, "codex", name), "utf8").replaceAll("__PROJECT__", projectDir));
+  return home;
+}
+
+test("debug-harvest: Claude Code transcript → usage with dedup, window edges, errors, compactions, cost", async () => {
+  const dr = await import("./debug-record.mjs");
+  const { harvest, priceOf } = await import("./debug-harvest.mjs");
+  const prices = JSON.parse(readFileSync(new URL("./prices.json", import.meta.url), "utf8"));
+  assert.equal(priceOf({ input: 1_000_000, cache_write_1h: 0, cache_write_5m: 0, cache_read: 0, output: 0 }, "claude-opus-5-5", prices), 4);
+  assert.equal(priceOf({ input: 0, cache_write_1h: 0, cache_write_5m: 0, cache_read: 0, output: 1_000_000 }, "unknown-model", prices), 20, "unknown model → _default");
+  await inDebugProject(true, async dir => {
+    const a = dr.startRecord(dir, { agent: "teaching", task: "quick-fix", harness: "claude-code" }, new Date("2026-12-11T09:40:12Z"));
+    dr.finishRecord(dir, a.id, debugDraft, new Date("2026-12-11T09:44:12Z"));
+    const home = fakeHome(dir);
+    try {
+      const result = await harvest([dir], { home, now: new Date("2026-12-11T10:00:00Z") });
+      assert.deepEqual(result.updated, [join(dir, a.file)]);
+      const record = JSON.parse(readFileSync(join(dir, a.file), "utf8"));
+      assert.match(record.usage.harvested_at, /^2026-12-11T10:00:00Z$/);
+      assert.deepEqual({ ...record.usage, harvested_at: undefined }, { source: "claude-code-transcript", messages: 2, input: 15, cache_read: 6000, cache_write: 1000, output: 300, cost_usd: 0.0141, tool_calls: 1, tool_errors: 1, compactions: 1, models: ["claude-opus-5-5"], harvested_at: undefined });
+      // 0.0141 = round4((15*4 + 600*8 + 400*5 + 6000*0.2 + 300*20) / 1e6) = round4(14060 / 1e6)
+      const again = await harvest([dir], { home, now: new Date("2026-12-11T10:01:00Z") });
+      assert.deepEqual(again.updated, [], "a record with usage is not harvested twice");
+      const script = fileURLToPath(new URL("./debug-harvest.mjs", import.meta.url));
+      const b = dr.startRecord(dir, { agent: "artist", task: "create-image", harness: "claude-code" }, new Date("2026-12-11T09:40:12Z"));
+      dr.finishRecord(dir, b.id, debugDraft, new Date("2026-12-11T09:44:12Z"));
+      const cli = spawnSync(process.execPath, [script, dir, "--home", home], { encoding: "utf8", env: { ...process.env, LIAAGENT_NOW: "2026-12-11T10:02:00Z" } });
+      assert.equal(cli.status, 0, cli.stderr);
+      assert.match(cli.stdout, /^updated 1 · abandoned 0 · unsupported 0 · skipped 0$/m);
+      assert.match(cli.stdout, new RegExp(`${b.file.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}: claude-code-transcript, 2 messages, 0\\.0141 USD`));
+    } finally { rmSync(home, { recursive: true, force: true }); }
+  });
+});
+
+test("debug-harvest: Codex sessions by cwd; an unfinished stub older than 2 h → abandoned; opencode → unsupported; --since", async () => {
+  const dr = await import("./debug-record.mjs");
+  const { harvest } = await import("./debug-harvest.mjs");
+  await inDebugProject(true, async dir => {
+    const t0 = new Date("2026-12-11T09:40:12Z");
+    const codex = dr.startRecord(dir, { agent: "teaching", task: "create-outline", harness: "codex" }, t0);
+    dr.finishRecord(dir, codex.id, debugDraft, new Date("2026-12-11T09:44:12Z"));
+    const stub = dr.startRecord(dir, { agent: "learner", task: "review-as-persona", harness: "claude-code" }, t0);
+    const oc = dr.startRecord(dir, { agent: "development", task: "create-project", harness: "opencode" }, t0);
+    dr.finishRecord(dir, oc.id, debugDraft, new Date("2026-12-11T09:44:12Z"));
+    const home = fakeHome(dir);
+    try {
+      const none = await harvest([dir], { home, now: new Date("2026-12-11T12:00:00Z"), since: new Date("2026-12-11T11:00:00Z") });
+      assert.deepEqual([none.updated, none.abandoned, none.unsupported], [[], [], []], "--since keeps every older record untouched");
+      const result = await harvest([dir], { home, now: new Date("2026-12-11T12:00:00Z") });
+      assert.deepEqual(result.updated, [join(dir, codex.file)]);
+      assert.deepEqual(result.abandoned, [join(dir, stub.file)]);
+      assert.equal(result.unsupported.length, 1);
+      assert.match(result.unsupported[0], /opencode: not supported yet/);
+      const usage = JSON.parse(readFileSync(join(dir, codex.file), "utf8")).usage;
+      assert.deepEqual({ ...usage, harvested_at: undefined }, { source: "codex-session", messages: 2, input: 150, cache_read: 30, cache_write: 0, output: 15, cost_usd: null, tool_calls: 0, tool_errors: 0, compactions: 0, models: ["gpt-5.1-codex"], harvested_at: undefined });
+      const abandoned = JSON.parse(readFileSync(join(dir, stub.file), "utf8"));
+      assert.deepEqual([abandoned.abandoned, abandoned.finished, abandoned.outcome, abandoned.usage], [true, null, null, null]);
+      assert.equal(JSON.parse(readFileSync(join(dir, oc.file), "utf8")).usage, null);
+      const fresh = dr.startRecord(dir, { agent: "teaching", task: "quick-fix", harness: "claude-code" }, new Date("2026-12-11T11:30:00Z"));
+      const soon = await harvest([dir], { home, now: new Date("2026-12-11T12:00:00Z") });
+      assert.deepEqual(soon.abandoned, [], "a stub younger than 2 h is still running");
+      assert.equal(JSON.parse(readFileSync(join(dir, fresh.file), "utf8")).abandoned, false);
+    } finally { rmSync(home, { recursive: true, force: true }); }
   });
 });
 
