@@ -4434,7 +4434,10 @@ JavaScript, charts, animations) are not proposed here.
 2. **Catalog and project list.** Filter `specs/catalog/templates.json` and `templates.local.json` by
    subject (`subjects`) **and** target group (`audiences`: `primary`, `secondary`, `vocational`,
    `higher-education`, `adult`, from `## Course Context`). An entry that fits the subject but not the
-   target group is mentioned only with that reason. An `own` entry whose id is an open brief
+   target group is mentioned only with that reason. Match against an entry's `macros` too, not
+   only `subjects`: for a programming activity check whether CodeRunner's language macros carry
+   the course's language (e.g. `@LIA.qsharp`, `@LIA.prolog`) — a language outside `subjects` is
+   often still one of its 60+ macros. An `own` entry whose id is an open brief
    `### {id} (in development)` is not suggested: it is adopted only through `:manage-templates {id}` (the
    Dashboard's `next`), after its acceptance check — its activity is decided by the brief (step 1). Nor is
    an `own` entry with the local import `./lia-templates/{id}/README.md` that has neither a brief nor an
