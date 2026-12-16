@@ -5478,7 +5478,7 @@ template:
 template:
   id: course-didactics
   name: 'Course Didactics'
-  version: 1.1
+  version: 1.2
   output:
     format: markdown
     filename: journal.md
@@ -5499,6 +5499,7 @@ template:
        * `language-style` — how the material talks
        * `lesson-patterns` — one line per Session Type: name in the course language — when it is used — what it must contain
        * `difficulty` — in teacher words
+       * `presentation-form` — how the material shows itself ("presentation form", translated)
        * `voice-sample` — as a quote ("voice sample", translated)
        Short paragraphs or lists, at most about 3 sentences per item.
     3. `<details><summary>{"Technical settings (for the assistant only)", translated}</summary>` with the machine fields
@@ -5559,6 +5560,17 @@ template:
       template: |
         * __Difficulty Level:__
           [beginner | intermediate | advanced] — [what this implies for explanations, prerequisites, and complexity progression.]
+    - id: presentation-form
+      title: Presentation Form
+      key: 'key: presentation-form (visible)'
+      template: |
+        * __Presentation Form:__
+          [How the material uses LiaScript's own means: step-by-step reveals (animation steps)
+          in explanations, read-aloud narrator lines per learning step, media per unit (marked
+          image spots, video where it carries), executable code blocks via adopted templates,
+          and a time anchor (hours per unit, measured against the audience's usual workload).
+          What is deliberately left out is named with its didactic reason — plain text pages
+          are a choice, never a default.]
     - id: persona-sample
       title: Persona Voice Sample
       key: 'key: voice-sample (visible)'
@@ -6906,6 +6918,7 @@ template:
 - [ ] [pedagogical] Every factual statement is correct at the stated level of simplification and traceable to a listed reference; no frightening or absolute claims without a source — in the material and in the unit's journal entry (summary, content)
 - [ ] [mechanical] Quizzes follow `data/liascript-cheat-sheet.md` → Quizzes for young learners where the target group needs it (no visible "show solution" button before the first try, feedback lines in the learners' words, no matrix quiz in practice or self-check)
 - [ ] [pedagogical] Didactic inputs from `journal.md` → `## Didactics` reflected (methods, learning phases)
+- [ ] [pedagogical] The presentation form from `journal.md` → `## Didactics` (`presentation-form`) is realized: the animation steps, read-aloud narrator lines, media per unit, executable code blocks and time anchor it names are in the material — a plain text page is a finding unless the didactics names it as a choice; without a `presentation-form` field this item reads "not set" and asks for `:create-didactics`
 - [ ] [pedagogical] Learning objectives of each session (`data/session-types.md` → "Objectives and duration of a session") addressed in content
 - [ ] [pedagogical] Self-check uses different examples, pictures or wording than the practice tasks (tests understanding, not recognition)
 - [ ] [pedagogical] A closing proof or reward is reachable only after solving the tasks, or the material says how the instructor checks it; praise does not appear after "show solution"

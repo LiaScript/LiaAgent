@@ -83,6 +83,7 @@
 - [ ] [pedagogical] Every factual statement is correct at the stated level of simplification and traceable to a listed reference; no frightening or absolute claims without a source — in the material and in the unit's journal entry (summary, content)
 - [ ] [mechanical] Quizzes follow `data/liascript-cheat-sheet.md` → Quizzes for young learners where the target group needs it (no visible "show solution" button before the first try, feedback lines in the learners' words, no matrix quiz in practice or self-check)
 - [ ] [pedagogical] Didactic inputs from `journal.md` → `## Didactics` reflected (methods, learning phases)
+- [ ] [pedagogical] The presentation form from `journal.md` → `## Didactics` (`presentation-form`) is realized: the animation steps, read-aloud narrator lines, media per unit, executable code blocks and time anchor it names are in the material — a plain text page is a finding unless the didactics names it as a choice; without a `presentation-form` field this item reads "not set" and asks for `:create-didactics`
 - [ ] [pedagogical] Learning objectives of each session (`data/session-types.md` → "Objectives and duration of a session") addressed in content
 - [ ] [pedagogical] Self-check uses different examples, pictures or wording than the practice tasks (tests understanding, not recognition)
 - [ ] [pedagogical] A closing proof or reward is reachable only after solving the tasks, or the material says how the instructor checks it; praise does not appear after "show solution"

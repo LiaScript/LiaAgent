@@ -1,7 +1,7 @@
 template:
   id: course-didactics
   name: 'Course Didactics'
-  version: 1.1
+  version: 1.2
   output:
     format: markdown
     filename: journal.md
@@ -22,6 +22,7 @@ template:
        * `language-style` — how the material talks
        * `lesson-patterns` — one line per Session Type: name in the course language — when it is used — what it must contain
        * `difficulty` — in teacher words
+       * `presentation-form` — how the material shows itself ("presentation form", translated)
        * `voice-sample` — as a quote ("voice sample", translated)
        Short paragraphs or lists, at most about 3 sentences per item.
     3. `<details><summary>{"Technical settings (for the assistant only)", translated}</summary>` with the machine fields
@@ -82,6 +83,17 @@ template:
       template: |
         * __Difficulty Level:__
           [beginner | intermediate | advanced] — [what this implies for explanations, prerequisites, and complexity progression.]
+    - id: presentation-form
+      title: Presentation Form
+      key: 'key: presentation-form (visible)'
+      template: |
+        * __Presentation Form:__
+          [How the material uses LiaScript's own means: step-by-step reveals (animation steps)
+          in explanations, read-aloud narrator lines per learning step, media per unit (marked
+          image spots, video where it carries), executable code blocks via adopted templates,
+          and a time anchor (hours per unit, measured against the audience's usual workload).
+          What is deliberately left out is named with its didactic reason — plain text pages
+          are a choice, never a default.]
     - id: persona-sample
       title: Persona Voice Sample
       key: 'key: voice-sample (visible)'
